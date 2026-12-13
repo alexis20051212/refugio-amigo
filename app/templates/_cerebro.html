@@ -1,0 +1,50 @@
+<svg class="cerebro" viewBox="0 0 200 170" role="img" aria-label="Cerebro">
+  <defs>
+    <linearGradient id="cerebroRelleno" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#F3E8FF"/>
+      <stop offset="45%" stop-color="#D9C6F2"/>
+      <stop offset="100%" stop-color="#F6C9DA"/>
+    </linearGradient>
+    <radialGradient id="cerebroBrillo" cx="35%" cy="28%" r="60%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity=".85"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Silueta -->
+  <path class="cerebro-forma" fill="url(#cerebroRelleno)"
+    d="M100 30 C90 16 64 14 56 30 C38 26 24 42 30 58 C16 66 16 88 30 96 C24 112 36 128 54 126
+       C60 142 82 146 94 136 L100 132 L106 136 C118 146 140 142 146 126 C164 128 176 112 170 96
+       C184 88 184 66 170 58 C176 42 162 26 144 30 C136 14 110 16 100 30 Z"/>
+  <path fill="url(#cerebroBrillo)"
+    d="M100 30 C90 16 64 14 56 30 C38 26 24 42 30 58 C16 66 16 88 30 96 C24 112 36 128 54 126
+       C60 142 82 146 94 136 L100 132 L106 136 C118 146 140 142 146 126 C164 128 176 112 170 96
+       C184 88 184 66 170 58 C176 42 162 26 144 30 C136 14 110 16 100 30 Z"/>
+
+  <!-- Surco central -->
+  <path class="cerebro-linea centro" d="M100 32 C95 50 105 70 100 90 C95 108 105 120 100 132"/>
+
+  <!-- Pliegues -->
+  <g class="cerebro-linea">
+    <path d="M56 30 C60 42 72 44 78 38"/>
+    <path d="M30 58 C44 58 50 66 48 76"/>
+    <path d="M30 96 C42 92 52 98 56 106"/>
+    <path d="M54 126 C58 114 70 110 78 116"/>
+    <path d="M70 64 C78 56 90 60 88 72"/>
+    <path d="M62 90 C70 80 82 84 84 96"/>
+    <path d="M144 30 C140 42 128 44 122 38"/>
+    <path d="M170 58 C156 58 150 66 152 76"/>
+    <path d="M170 96 C158 92 148 98 144 106"/>
+    <path d="M146 126 C142 114 130 110 122 116"/>
+    <path d="M130 64 C122 56 110 60 112 72"/>
+    <path d="M138 90 C130 80 118 84 116 96"/>
+  </g>
+
+  <!-- Chispas que flotan -->
+  <g class="cerebro-chispas">
+    <circle cx="40" cy="22" r="3"/>
+    <circle cx="168" cy="20" r="2.5"/>
+    <circle cx="186" cy="118" r="2"/>
+    <circle cx="14" cy="112" r="2.5"/>
+  </g>
+</svg>

@@ -52,7 +52,7 @@ a { color: var(--lavanda-fuerte); }
   backdrop-filter: blur(14px);
 }
 .logo { font-weight: 700; font-size: 1.25rem; text-decoration: none; color: var(--texto); }
-.logo { display: flex; align-items: center; gap: 10px; }
+.logo { display: flex; align-items: center; gap: 10px; white-space: nowrap; }
 .logo-punto { width: 22px; height: 22px; border-radius: 50%; background: radial-gradient(circle at 30% 30%, #fff, var(--menta) 50%, var(--lavanda)); animation: latir 6s ease-in-out infinite; }
 nav { display: flex; gap: 6px; flex-wrap: wrap; }
 nav a {
@@ -121,6 +121,39 @@ main { max-width: 1100px; margin: 0 auto; padding: 0 5%; }
 .a3 { inset: 26%; background: radial-gradient(circle, var(--durazno) 0%, transparent 70%); animation-delay: -5.2s; }
 .nucleo { width: 34%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 30% 30%, #fff, #F3E6FA 40%, var(--lavanda)); box-shadow: 0 0 60px rgba(201,184,232,.8); animation: latir 8s ease-in-out infinite; }
 @keyframes latir { 50% { transform: scale(1.12); } }
+
+/* ---------- Cerebro ---------- */
+.cerebro {
+  position: relative; width: 62%; height: auto; overflow: visible;
+  filter: drop-shadow(0 10px 30px rgba(163, 139, 212, .45));
+  animation: cerebro-respira 8s ease-in-out infinite;
+}
+.hero-burbuja.chica .cerebro { width: 80%; }
+.cerebro-forma { stroke: rgba(255, 255, 255, .9); stroke-width: 2; }
+.cerebro-linea path, .cerebro-linea.centro {
+  fill: none; stroke: #fff; stroke-width: 3.2; stroke-linecap: round; opacity: .75;
+  stroke-dasharray: 60; stroke-dashoffset: 0;
+  animation: cerebro-pliegue 8s ease-in-out infinite;
+}
+.cerebro-linea.centro { stroke-width: 2.6; opacity: .6; stroke-dasharray: none; animation: none; }
+.cerebro-linea path:nth-child(2n) { animation-delay: -2s; }
+.cerebro-linea path:nth-child(3n) { animation-delay: -4s; }
+.cerebro-chispas circle { fill: #fff; opacity: 0; animation: cerebro-chispa 6s ease-in-out infinite; }
+.cerebro-chispas circle:nth-child(2) { animation-delay: -1.5s; }
+.cerebro-chispas circle:nth-child(3) { animation-delay: -3s; }
+.cerebro-chispas circle:nth-child(4) { animation-delay: -4.5s; }
+@keyframes cerebro-respira {
+  0%, 100% { transform: scale(1) translateY(0); }
+  50% { transform: scale(1.06) translateY(-6px); }
+}
+@keyframes cerebro-pliegue {
+  0%, 100% { stroke-dashoffset: 0; opacity: .75; }
+  50% { stroke-dashoffset: 12; opacity: .45; }
+}
+@keyframes cerebro-chispa {
+  0%, 100% { opacity: 0; transform: translateY(6px); }
+  50% { opacity: .9; transform: translateY(-6px); }
+}
 
 /* ---------- Emociones ---------- */
 .emociones-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 14px; margin-bottom: 20px; }
@@ -470,13 +503,17 @@ footer { text-align: center; color: var(--texto-suave); padding: 40px 20px; }
 .lt-texto small { font-weight: 400; color: var(--texto-suave); margin-left: 4px; }
 
 /* ---------- Móvil ---------- */
-@media (max-width: 820px) {
+nav a, .nav-salir { white-space: nowrap; }
+@media (max-width: 1100px) {
   .menu-btn { display: block; }
   nav {
     position: absolute; top: 100%; left: 0; right: 0; flex-direction: column; padding: 10px 6% 20px;
     background: rgba(251, 247, 244, .97); display: none;
   }
   nav.abierto { display: flex; }
+  .form-salir { display: block; }
+}
+@media (max-width: 820px) {
   .hero, .diario-layout, .guia-detalle { grid-template-columns: 1fr; }
   .hero { min-height: auto; text-align: center; }
   .hero-burbuja { max-width: 240px; order: -1; }
