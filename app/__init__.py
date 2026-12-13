@@ -26,6 +26,12 @@ def create_app(entorno=None, **extra):
     logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(name)s] %(message)s")
     init_db(app)
 
+    log = logging.getLogger("inicio")
+    if app.config.get("SMTP_HOST"):
+        log.info("Correo: se enviarán correos reales con %s como %s", app.config["SMTP_HOST"], app.config["SMTP_USUARIO"])
+    else:
+        log.info("Correo: MODO PRUEBA. SMTP_HOST está vacío en .env; los enlaces de recuperación se mostrarán en esta terminal")
+
     # Seguridad global
     app.before_request(seguridad.verificar_csrf)
     app.after_request(seguridad.aplicar_cabeceras)

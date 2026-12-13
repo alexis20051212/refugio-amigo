@@ -13,7 +13,7 @@ from flask import current_app
 from werkzeug.security import check_password_hash, generate_password_hash
 
 from ..repositorios import TokenRepositorio, UsuarioRepositorio
-from .correo import crear_enviador
+from .correo import EnviadorConsola, crear_enviador
 from .politica_password import validar_password
 
 log = logging.getLogger("seguridad")
@@ -118,8 +118,12 @@ def solicitar_recuperacion(correo):
         f"<p style='color:#8A8398;font-size:13px'>Si no fuiste tú, ignora este correo.</p></div>"
     )
     try:
-        crear_enviador(current_app.config).enviar(u["correo"], "Recupera tu contraseña", texto, html)
-        log.info("Enlace de recuperación enviado id=%s", u["id"])
+        enviador = crear_enviador(current_app.config)
+        enviador.enviar(u["correo"], "Recupera tu contraseña", texto, html)
+        if isinstance(enviador, EnviadorConsola):
+            log.info("Enlace de recuperación mostrado en la terminal (no se envió correo real) id=%s", u["id"])
+        else:
+            log.info("Correo de recuperación enviado por SMTP id=%s", u["id"])
     except Exception:  # noqa: BLE001 - no revelar el error al usuario
         log.exception("No se pudo enviar el correo de recuperación")
 
