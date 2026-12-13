@@ -47,19 +47,23 @@ $$("#nav a").forEach(a => a.addEventListener("click", () => {
 }));
 
 // Ciclo de respiración 4 s inhala · 4 s sostén · 6 s exhala
+// Si recibe un globo, solo se infla el cuerpo (el hilo se queda en su lugar).
 function cicloRespiracion(burbuja, texto, alTerminarCiclo) {
+  const objetivo = burbuja.querySelector(".globo-cuerpo") || burbuja;
+  const esGlobo = objetivo !== burbuja;
   const fases = [
-    { t: "Inhala…", d: 4000, s: 1.6 },
-    { t: "Sostén", d: 4000, s: 1.6 },
-    { t: "Exhala…", d: 6000, s: 1 },
+    { t: "Inhala…", d: 4000, s: esGlobo ? 1.35 : 1.6 },
+    { t: "Sostén", d: 4000, s: esGlobo ? 1.38 : 1.6 },
+    { t: "Exhala…", d: 6000, s: esGlobo ? 0.8 : 1 },
   ];
   let i = 0, timer = null, activo = true;
+  burbuja.classList.add("respirando");
   const paso = () => {
     if (!activo) return;
     const f = fases[i];
     texto.textContent = f.t;
-    burbuja.style.transitionDuration = f.d + "ms";
-    burbuja.style.transform = `scale(${f.s})`;
+    objetivo.style.transitionDuration = f.d + "ms";
+    objetivo.style.transform = `scale(${f.s})`;
     timer = setTimeout(() => {
       i = (i + 1) % fases.length;
       if (i === 0 && alTerminarCiclo) alTerminarCiclo();
@@ -67,5 +71,11 @@ function cicloRespiracion(burbuja, texto, alTerminarCiclo) {
     }, f.d);
   };
   paso();
-  return () => { activo = false; clearTimeout(timer); burbuja.style.transform = "scale(1)"; };
+  return () => {
+    activo = false;
+    clearTimeout(timer);
+    burbuja.classList.remove("respirando");
+    objetivo.style.transitionDuration = "1200ms";
+    objetivo.style.transform = "";
+  };
 }

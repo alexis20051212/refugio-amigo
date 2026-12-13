@@ -11,6 +11,7 @@
 </head>
 <body data-nombre="{{ usuario.nombre }}">
   {% set pagina = 'inicio' %}
+  {% from '_globo.html' import globo %}
   {% include '_cabecera.html' %}
 
   <main>
@@ -156,9 +157,9 @@
       </div>
 
       <div class="juego card-suave activo" id="juego-respira">
-        <p class="instruccion">Sigue la burbuja: inhala cuando crece, sostén, exhala cuando se encoge.</p>
+        <p class="instruccion">Inhala mientras el globo se infla, sostén el aire y exhala mientras se desinfla.</p>
         <div class="respira-zona">
-          <div class="respira-burbuja" id="burbujaRespira"><span id="textoRespira">Toca para empezar</span></div>
+          {{ globo('burbujaRespira', 'textoRespira', 'Toca el globo para empezar') }}
         </div>
         <p class="contador">Ciclos completados: <strong id="ciclos">0</strong></p>
       </div>
@@ -230,8 +231,8 @@
   </div>
 
   <div class="modal oculto" id="modalRespira">
-    <div class="modal-caja">
-      <div class="respira-burbuja grande" id="burbujaModal"><span id="textoModal">Inhala</span></div>
+    <div class="modal-caja modal-globo">
+      {{ globo('burbujaModal', 'textoModal', 'Inhala', 'grande') }}
       <p id="tiempoModal">60 s</p>
       <button class="btn btn-suave" id="cerrarModal">Cerrar</button>
     </div>
@@ -247,7 +248,7 @@
   <div class="inmersivo-pantalla oculto" id="pantallaInmersiva">
     <video id="videoFondo" muted loop playsinline></video>
     <div class="inmersivo-capa">
-      <div class="respira-burbuja grande vidrio" id="burbujaInmersiva"><span id="textoInmersivo">Inhala</span></div>
+      {{ globo('burbujaInmersiva', 'textoInmersivo', 'Inhala', 'grande en-video') }}
       <button class="btn btn-suave" id="salirInmersivo">Salir</button>
     </div>
   </div>

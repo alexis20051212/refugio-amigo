@@ -272,7 +272,46 @@ select, input[type=text] {
 .juego { display: none; min-height: 380px; animation: aparecer .6s ease; }
 .juego.activo { display: block; }
 .instruccion { color: var(--texto-suave); margin-bottom: 18px; text-align: center; }
-.respira-zona { display: grid; place-items: center; height: 280px; }
+.respira-zona { display: grid; place-items: center; min-height: 340px; }
+
+/* ---------- Globo de respiración ---------- */
+.globo {
+  --ancho: 120px;
+  display: flex; flex-direction: column; align-items: center; cursor: pointer;
+  user-select: none; -webkit-tap-highlight-color: transparent; outline: none;
+  animation: globo-flota 6s ease-in-out infinite;
+}
+.globo.grande { --ancho: 150px; }
+.globo-cuerpo {
+  width: var(--ancho); transform: scale(.8); transform-origin: 50% 95%;
+  transition: transform 1.2s ease-in-out;
+  filter: drop-shadow(0 14px 22px rgba(201, 168, 230, .45));
+}
+.globo-cuerpo svg { display: block; width: 100%; height: auto; overflow: visible; }
+.globo-nudo { fill: #C9A8E6; }
+.globo-hilo {
+  width: 16px; height: 80px; margin-top: -4px; overflow: visible;
+  transform-origin: 50% 0; animation: globo-hilo 3s ease-in-out infinite;
+}
+.globo-hilo path { fill: none; stroke: #B9A6D6; stroke-width: 1.6; stroke-linecap: round; }
+.globo-texto { margin-top: 10px; font-weight: 700; color: var(--lavanda-fuerte); text-align: center; min-height: 1.5em; }
+.globo:focus-visible .globo-cuerpo { filter: drop-shadow(0 0 0 4px var(--lavanda)); }
+.globo.respirando { animation-duration: 10s; }
+.modal-caja.modal-globo { overflow: visible; max-height: none; padding: 110px 60px 30px; }
+.inmersivo-capa .globo { margin-top: 80px; }
+.globo.en-video .globo-piel { fill: rgba(255, 255, 255, .35); stroke: rgba(255, 255, 255, .85); stroke-width: 2; }
+.globo.en-video .globo-nudo { fill: rgba(255, 255, 255, .85); }
+.globo.en-video .globo-hilo path { stroke: rgba(255, 255, 255, .85); }
+.globo.en-video .globo-texto { color: #fff; font-size: 1.3rem; text-shadow: 0 2px 10px rgba(0, 0, 0, .35); }
+.globo.en-video .globo-cuerpo { filter: drop-shadow(0 10px 30px rgba(0, 0, 0, .25)); }
+@keyframes globo-flota {
+  0%, 100% { transform: translateY(0) rotate(-2deg); }
+  50% { transform: translateY(-10px) rotate(2deg); }
+}
+@keyframes globo-hilo {
+  0%, 100% { transform: rotate(4deg); }
+  50% { transform: rotate(-4deg); }
+}
 .respira-burbuja {
   width: 130px; height: 130px; border-radius: 50%; display: grid; place-items: center; text-align: center;
   background: radial-gradient(circle at 30% 30%, #fff, var(--menta) 45%, var(--lavanda));

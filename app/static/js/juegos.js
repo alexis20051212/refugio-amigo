@@ -10,12 +10,14 @@ document.querySelectorAll(".tab").forEach(tab => tab.addEventListener("click", (
 
 // ===== 1. Respira con la burbuja =====
 let pararRespira = null, ciclos = 0;
-document.getElementById("burbujaRespira").addEventListener("click", () => {
+const globoJuego = document.getElementById("burbujaRespira");
+globoJuego.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); globoJuego.click(); } });
+globoJuego.addEventListener("click", () => {
   const b = document.getElementById("burbujaRespira");
   const t = document.getElementById("textoRespira");
   if (pararRespira) {
     pararRespira(); pararRespira = null;
-    t.textContent = "Toca para seguir";
+    t.textContent = "Toca el globo para seguir";
     return;
   }
   pararRespira = cicloRespiracion(b, t, () => {
