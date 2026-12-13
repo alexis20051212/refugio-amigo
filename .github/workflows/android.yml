@@ -38,7 +38,14 @@ jobs:
           distribution: temurin
           java-version: 21
 
-      - uses: android-actions/setup-android@v3
+      # Las máquinas de GitHub ya traen el SDK de Android; solo aceptamos licencias
+      # para que Gradle pueda descargar la versión de Android que pida el proyecto.
+      - name: Aceptar licencias del SDK de Android
+        working-directory: .
+        run: |
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          SDKM="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKM" --licenses > /dev/null || true
 
       - name: Instalar dependencias
         run: npm install --no-audit --no-fund
