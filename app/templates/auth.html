@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <title>Entrar · Refugio Amigo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body class="pagina-auth">
+  <div class="blobs" aria-hidden="true">
+    <span class="blob b1"></span><span class="blob b2"></span>
+    <span class="blob b3"></span><span class="blob b4"></span>
+  </div>
+
+  <main class="auth-contenedor">
+    <div class="auth-intro">
+      <div class="hero-burbuja chica" aria-hidden="true">
+        <div class="anillo a1"></div><div class="anillo a2"></div><div class="anillo a3"></div>
+        <div class="nucleo"></div>
+      </div>
+      <h1>Refugio Amigo</h1>
+      <p>Un lugar tranquilo para escribir lo que sientes, relajarte y conocer mejor tus emociones.</p>
+    </div>
+
+    <div class="auth-tarjeta card-suave">
+      <div class="auth-tabs" id="authTabs" role="tablist">
+        <button class="auth-tab activo" data-vista="login" role="tab">Iniciar sesión</button>
+        <button class="auth-tab" data-vista="registro" role="tab">Crear cuenta</button>
+        <span class="auth-indicador"></span>
+      </div>
+
+      <!-- Iniciar sesión -->
+      <form id="formLogin" class="auth-form" novalidate>
+        <label>Correo<input type="email" name="correo" autocomplete="email" required></label>
+        <label>Contraseña
+          <span class="campo-pass">
+            <input type="password" name="password" autocomplete="current-password" required>
+            <button type="button" class="ver-pass" aria-label="Mostrar contraseña">Ver</button>
+          </span>
+        </label>
+        <div class="fila-entre">
+          <label class="check"><input type="checkbox" name="recordar" checked> Mantener sesión</label>
+          <button type="button" class="enlace-boton" data-ir="recuperar">¿Olvidaste tu contraseña?</button>
+        </div>
+        <div class="error" aria-live="polite"></div>
+        <button class="btn btn-principal ancho" type="submit">Entrar</button>
+      </form>
+
+      <!-- Crear cuenta -->
+      <form id="formRegistro" class="auth-form oculto" novalidate>
+        <label>¿Cómo te llamas?<input type="text" name="nombre" autocomplete="given-name" maxlength="60" required></label>
+        <label>Correo<input type="email" name="correo" autocomplete="email" required></label>
+        <label>Contraseña
+          <span class="campo-pass">
+            <input type="password" name="password" autocomplete="new-password" maxlength="128" required>
+            <button type="button" class="ver-pass" aria-label="Mostrar contraseña">Ver</button>
+          </span>
+        </label>
+        <div class="medidor-zona" id="medidorRegistro"></div>
+        <label>Repite la contraseña<input type="password" name="password2" autocomplete="new-password" maxlength="128" required></label>
+        <div class="error" aria-live="polite"></div>
+        <button class="btn btn-principal ancho" type="submit">Crear mi cuenta</button>
+      </form>
+
+      <!-- Recuperar contraseña -->
+      <form id="formRecuperar" class="auth-form oculto" novalidate>
+        <h2>Recupera tu contraseña</h2>
+        <p class="texto-suave">Escribe el correo de tu cuenta y te enviaremos un enlace para crear una contraseña nueva. El enlace dura 30 minutos y solo funciona una vez.</p>
+        <label>Correo<input type="email" name="correo" autocomplete="email" required></label>
+        <div class="error" aria-live="polite"></div>
+        <div class="exito oculto" aria-live="polite"></div>
+        <button class="btn btn-principal ancho" type="submit">Enviar enlace</button>
+        <button type="button" class="enlace-boton centro" data-ir="login">Volver a iniciar sesión</button>
+      </form>
+    </div>
+  </main>
+
+  <script src="{{ url_for('static', filename='js/password.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/auth.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,32 @@
+  <div class="blobs" aria-hidden="true">
+    <span class="blob b1"></span><span class="blob b2"></span>
+    <span class="blob b3"></span><span class="blob b4"></span>
+  </div>
+
+  <header class="topbar">
+    <a href="{{ url_for('paginas.inicio') }}" class="logo"><span class="logo-punto"></span>Refugio Amigo</a>
+    <button class="menu-btn" id="menuBtn" aria-label="Abrir menú"><span></span><span></span><span></span></button>
+    <nav id="nav">
+      {% if pagina == 'inicio' %}
+      <a href="#inicio">Inicio</a>
+      <a href="#sentir">¿Cómo estás?</a>
+      <a href="#diario">Diario</a>
+      <a href="#meditar">Medita</a>
+      <a href="#audios">Relájate</a>
+      <a href="#juegos">Juegos</a>
+      <a href="#guia">Guía</a>
+      {% else %}
+      <a href="{{ url_for('paginas.inicio') }}">Volver al inicio</a>
+      {% endif %}
+      <a href="{{ url_for('paginas.perfil') }}" class="nav-perfil {% if pagina == 'perfil' %}activo{% endif %}">
+        <span class="avatar mini">
+          {% if foto %}<img src="{{ foto }}" alt="">{% else %}{{ usuario.nombre[0]|upper }}{% endif %}
+        </span>
+        Mi perfil
+      </a>
+      <form method="post" action="{{ url_for('paginas.salir') }}" class="form-salir">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="nav-salir">Salir</button>
+      </form>
+    </nav>
+  </header>

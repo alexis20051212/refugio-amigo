@@ -1,0 +1,55 @@
+"""
+Patrón Application Factory: create_app() arma la aplicación según el entorno.
+Así se puede crear una app para desarrollo, otra para producción y otra para pruebas.
+"""
+import logging
+import os
+
+from flask import Flask, jsonify
+
+from config import CONFIGURACIONES
+
+from . import seguridad
+from .db import init_db
+from .servicios.auth_service import ErrorServicio
+
+
+def create_app(entorno=None, **extra):
+    entorno = entorno or os.getenv("ENTORNO", "desarrollo")
+    app = Flask(__name__)
+    app.config.from_object(CONFIGURACIONES[entorno])
+    app.config.update(extra)
+
+    if not app.config.get("SECRET_KEY"):
+        raise RuntimeError("Falta SECRET_KEY en .env (obligatoria en producción)")
+
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(name)s] %(message)s")
+    init_db(app)
+
+    # Seguridad global
+    app.before_request(seguridad.verificar_csrf)
+    app.after_request(seguridad.aplicar_cabeceras)
+    app.jinja_env.globals["csrf_token"] = seguridad.token_csrf
+
+    # Blueprints: cada módulo maneja una parte de la app
+    from .rutas import auth, diario, emociones, media, paginas, perfil
+    for bp in (paginas.bp, auth.bp, diario.bp, emociones.bp, perfil.bp, media.bp):
+        app.register_blueprint(bp)
+
+    # Errores en formato JSON para la API, sin mostrar detalles internos
+    @app.errorhandler(ErrorServicio)
+    def error_servicio(e):
+        cuerpo = {"error": e.mensaje}
+        if e.detalles:
+            cuerpo["detalles"] = e.detalles
+        return jsonify(cuerpo), e.codigo
+
+    @app.errorhandler(413)
+    def muy_grande(_):
+        return jsonify({"error": "El archivo pesa más de 3 MB"}), 413
+
+    @app.errorhandler(500)
+    def error_interno(_):
+        return jsonify({"error": "Algo salió mal. Intenta de nuevo."}), 500
+
+    return app

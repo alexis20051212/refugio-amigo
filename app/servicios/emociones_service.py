@@ -1,0 +1,68 @@
+"""Servicio de emociones: registro, resumen semanal, historial por día y tendencia."""
+from datetime import date, datetime, timedelta
+
+from ..datos.emociones import EMOCIONES
+from ..repositorios import EntradaRepositorio, RegistroRepositorio
+from .auth_service import ErrorServicio
+
+
+def registrar(uid, emocion, intensidad, nota=""):
+    if emocion not in EMOCIONES:
+        raise ErrorServicio("Elige una emoción")
+    try:
+        intensidad = max(1, min(10, int(intensidad)))
+    except (TypeError, ValueError):
+        intensidad = 5
+    fecha = RegistroRepositorio.crear(uid, emocion, intensidad)
+    nota = (nota or "").strip()[:5000]
+    if nota:  # si contó por qué se siente así, también va a su diario
+        EntradaRepositorio.crear(uid, nota, emocion, fecha)
+    return EMOCIONES[emocion]
+
+
+def registrado_hoy(uid):
+    return RegistroRepositorio.contar_del_dia(uid, date.today().isoformat()) > 0
+
+
+def resumen_semana(uid):
+    desde = (date.today() - timedelta(days=6)).isoformat()
+    resumen = {k: 0 for k in EMOCIONES}
+    for f in RegistroRepositorio.conteo_desde(uid, desde):
+        resumen[f["emocion"]] = f["n"]
+    return resumen
+
+
+def historial_mes(uid, mes):
+    try:
+        datetime.strptime(mes, "%Y-%m")
+    except (TypeError, ValueError):
+        raise ErrorServicio("Mes no válido")
+    dias = {}
+    for r in RegistroRepositorio.del_mes(uid, mes):
+        d = dias.setdefault(r["fecha"][:10], {"emociones": [], "notas": []})
+        d["emociones"].append({"emocion": r["emocion"], "intensidad": r["intensidad"], "hora": r["fecha"][11:16]})
+    for n in EntradaRepositorio.del_mes(uid, mes):
+        d = dias.setdefault(n["fecha"][:10], {"emociones": [], "notas": []})
+        d["notas"].append({"id": n["id"], "texto": n["texto"], "emocion": n["emocion"], "hora": n["fecha"][11:16]})
+    for d in dias.values():
+        valores = [EMOCIONES[e["emocion"]]["valor"] for e in d["emociones"] if e["emocion"] in EMOCIONES]
+        d["promedio"] = round(sum(valores) / len(valores), 2) if valores else None
+    return dias
+
+
+def tendencia(uid, dias):
+    try:
+        dias = max(7, min(90, int(dias)))
+    except (TypeError, ValueError):
+        dias = 30
+    desde = date.today() - timedelta(days=dias - 1)
+    por_dia = {}
+    for r in RegistroRepositorio.desde(uid, desde.isoformat()):
+        if r["emocion"] in EMOCIONES:
+            por_dia.setdefault(r["fecha"][:10], []).append(EMOCIONES[r["emocion"]]["valor"])
+    serie = []
+    for i in range(dias):
+        dia = (desde + timedelta(days=i)).isoformat()
+        vals = por_dia.get(dia)
+        serie.append({"dia": dia, "valor": round(sum(vals) / len(vals), 2) if vals else None})
+    return serie

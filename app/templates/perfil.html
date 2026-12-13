@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <title>Mi perfil · Refugio Amigo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body>
+  {% set pagina = 'perfil' %}
+  {% include '_cabecera.html' %}
+
+  <main class="perfil-main">
+    <!-- Tarjeta de perfil -->
+    <section class="perfil-cabecera card-suave">
+      <div class="avatar-zona">
+        <button class="avatar grande" id="cambiarFoto" title="Cambiar foto de perfil" aria-label="Cambiar foto de perfil">
+          {% if foto %}<img src="{{ foto }}" alt="Foto de perfil" id="fotoPerfil">
+          {% else %}<span id="inicial">{{ usuario.nombre[0]|upper }}</span>{% endif %}
+          <span class="avatar-capa">Cambiar foto</span>
+        </button>
+        <input type="file" id="inputFoto" accept="image/png, image/jpeg, image/webp, image/gif" hidden>
+      </div>
+
+      <div class="perfil-datos" id="vistaDatos">
+        <h1 id="nombrePerfil">{{ usuario.nombre }}</h1>
+        <p class="bio" id="bioPerfil">{{ usuario.bio or 'Escribe algo sobre ti…' }}</p>
+        <p class="meta">Miembro desde <span id="desde">{{ usuario.creado[:10] }}</span> · {{ usuario.correo }}</p>
+        <button class="btn btn-suave" id="editarPerfil">Editar perfil</button>
+      </div>
+
+      <form class="perfil-datos oculto" id="formPerfil">
+        <label>Nombre<input type="text" name="nombre" maxlength="60" value="{{ usuario.nombre }}" required></label>
+        <label>Sobre ti<textarea name="bio" maxlength="200" rows="3" placeholder="Algo que te guste, una frase…">{{ usuario.bio or '' }}</textarea></label>
+        <div class="fila-botones">
+          <button type="button" class="btn btn-suave" id="cancelarPerfil">Cancelar</button>
+          <button type="submit" class="btn btn-principal">Guardar</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Estadísticas -->
+    <section class="stats">
+      <div class="stat card-suave"><strong id="statDias">0</strong><span>días registrados</span></div>
+      <div class="stat card-suave"><strong id="statRegistros">0</strong><span>emociones anotadas</span></div>
+      <div class="stat card-suave"><strong id="statNotas">0</strong><span>notas en tu diario</span></div>
+      <div class="stat card-suave"><strong id="statFrecuente">—</strong><span>emoción más frecuente</span></div>
+    </section>
+
+    <!-- Gráfica de ánimo -->
+    <section class="card-suave bloque">
+      <div class="bloque-cabecera">
+        <h2>Cómo ha cambiado tu ánimo</h2>
+        <div class="segmentado" id="rangoDias">
+          <button data-dias="7">7 días</button>
+          <button data-dias="30" class="activo">30 días</button>
+          <button data-dias="90">90 días</button>
+        </div>
+      </div>
+      <div class="grafica-caja"><canvas id="graficaAnimo" aria-label="Gráfica del ánimo por día"></canvas></div>
+      <p class="nota-grafica">Cada punto es el promedio del día. Arriba: feliz, enamorado o emocionado. Abajo: triste, asustado o enojado.</p>
+    </section>
+
+    <!-- Distribución -->
+    <section class="card-suave bloque">
+      <h2>Tus emociones en total</h2>
+      <div class="distribucion" id="distribucion"></div>
+    </section>
+
+    <!-- Calendario + detalle del día -->
+    <section class="calendario-layout">
+      <div class="card-suave bloque">
+        <div class="bloque-cabecera">
+          <button class="btn-icono" id="mesAnterior" aria-label="Mes anterior">‹</button>
+          <h2 id="tituloMes">Mes</h2>
+          <button class="btn-icono" id="mesSiguiente" aria-label="Mes siguiente">›</button>
+        </div>
+        <div class="calendario">
+          <div class="cal-dias-semana"><span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span></div>
+          <div class="cal-grid" id="calGrid"></div>
+        </div>
+        <p class="nota-grafica">Toca un día para ver tus emociones y lo que escribiste.</p>
+      </div>
+
+      <div class="card-suave bloque dia-detalle" id="diaDetalle">
+        <h2 id="tituloDia">Selecciona un día</h2>
+        <div id="contenidoDia"></div>
+      </div>
+    </section>
+    <!-- Seguridad de la cuenta -->
+    <section class="card-suave bloque">
+      <div class="bloque-cabecera">
+        <h2>Seguridad</h2>
+        <button class="btn btn-suave" id="abrirCambio">Cambiar contraseña</button>
+      </div>
+      <p class="texto-suave">Tus notas solo las puedes ver tú. Si cambias la contraseña, se cierra tu sesión en los demás dispositivos.</p>
+      <form id="formCambio" class="auth-form oculto" novalidate>
+        <label>Contraseña actual
+          <span class="campo-pass">
+            <input type="password" name="actual" autocomplete="current-password" required>
+            <button type="button" class="ver-pass" aria-label="Mostrar contraseña">Ver</button>
+          </span>
+        </label>
+        <label>Contraseña nueva
+          <span class="campo-pass">
+            <input type="password" name="nueva" autocomplete="new-password" maxlength="128" required>
+            <button type="button" class="ver-pass" aria-label="Mostrar contraseña">Ver</button>
+          </span>
+        </label>
+        <div class="medidor-zona" id="medidorCambio"></div>
+        <label>Repite la nueva<input type="password" name="nueva2" autocomplete="new-password" maxlength="128" required></label>
+        <div class="error" aria-live="polite"></div>
+        <div class="fila-botones">
+          <button type="button" class="btn btn-suave" id="cancelarCambio">Cancelar</button>
+          <button type="submit" class="btn btn-principal">Guardar contraseña</button>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="{{ url_for('static', filename='vendor/chart.umd.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/comun.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/password.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/perfil.js') }}"></script>
+</body>
+</html>

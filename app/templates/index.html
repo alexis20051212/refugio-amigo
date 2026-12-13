@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <title>Refugio Amigo · Un lugar para respirar</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body data-nombre="{{ usuario.nombre }}">
+  {% set pagina = 'inicio' %}
+  {% include '_cabecera.html' %}
+
+  <main>
+    <!-- INICIO -->
+    <section id="inicio" class="seccion hero">
+      <div class="hero-texto">
+        <p class="saludo" id="saludo">Hola, {{ usuario.nombre }}</p>
+        <h1>Aquí puedes <span class="resaltado">respirar</span>,<br>sin prisa y sin juicios.</h1>
+        <p class="sub">Un rincón amigo para escribir lo que sientes, escuchar sonidos que calman y aprender a entender tus emociones.</p>
+        <div class="frase-amiga card-suave">
+          <p id="fraseAmiga">Un amigo es alguien que conoce la canción de tu corazón.</p>
+          <button class="btn-icono" id="otraFrase" title="Otra frase" aria-label="Otra frase">↻</button>
+        </div>
+        <div class="hero-botones">
+          <a href="#sentir" class="btn btn-principal">Empezar</a>
+          <button class="btn btn-suave" id="respiraYa">Respirar 1 minuto</button>
+        </div>
+      </div>
+      <div class="hero-burbuja" aria-hidden="true">
+        <div class="anillo a1"></div><div class="anillo a2"></div><div class="anillo a3"></div>
+        <div class="nucleo"></div>
+      </div>
+    </section>
+
+    <!-- TERMÓMETRO EMOCIONAL -->
+    <section id="sentir" class="seccion">
+      <h2 class="titulo">¿Cómo te sientes ahora?</h2>
+      <p class="desc">Puedes registrarte varias veces al día. Todo queda guardado en tu perfil.</p>
+      <div class="emociones-grid" id="emocionesGrid">
+        {% for clave, e in emociones.items() %}
+        <button class="emocion-btn" data-emocion="{{ clave }}" style="--c: {{ e.color }}">
+          <span class="emoji">{{ e.emoji }}</span>
+          <span>{{ e.nombre }}</span>
+        </button>
+        {% endfor %}
+      </div>
+      <div class="intensidad card-suave">
+        <label for="intensidad">¿Qué tan fuerte es? <strong id="valorIntensidad">5</strong>/10</label>
+        <input type="range" id="intensidad" min="1" max="10" value="5">
+        <button class="btn btn-principal" id="guardarEmocion" disabled>Registrar</button>
+      </div>
+      <div class="respuesta-emocion card-suave oculto" id="respuestaEmocion"></div>
+      <div class="resumen card-suave">
+        <div class="resumen-cabecera">
+          <h3>Tu semana emocional</h3>
+          <a href="{{ url_for('paginas.perfil') }}" class="enlace">Ver historial completo</a>
+        </div>
+        <div class="barras" id="barrasResumen"></div>
+      </div>
+    </section>
+
+    <!-- DIARIO -->
+    <section id="diario" class="seccion">
+      <h2 class="titulo">Desahógate</h2>
+      <p class="desc">Escribe sin filtro. Tus notas se guardan en tu cuenta y solo tú puedes verlas.</p>
+      <div class="diario-layout">
+        <div class="card-suave escribir">
+          <p class="sugerencia" id="sugerencia">¿Qué es lo que más ocupa tu mente hoy?</p>
+          <textarea id="textoDiario" placeholder="Hoy me siento..." maxlength="5000"></textarea>
+          <div class="diario-acciones">
+            <select id="emocionDiario">
+              <option value="">¿Qué emoción acompaña esto?</option>
+              {% for clave, e in emociones.items() %}
+              <option value="{{ clave }}">{{ e.emoji }} {{ e.nombre }}</option>
+              {% endfor %}
+            </select>
+            <button class="btn btn-suave" id="otraSugerencia">Otra idea</button>
+            <button class="btn btn-suave" id="soltar" title="Borra el texto sin guardarlo">Soltar</button>
+            <button class="btn btn-principal" id="guardarDiario">Guardar</button>
+          </div>
+        </div>
+        <div class="entradas" id="listaEntradas"></div>
+      </div>
+    </section>
+
+    <!-- MEDITAR: YouTube + Pixabay -->
+    <section id="meditar" class="seccion">
+      <h2 class="titulo">Medita con videos</h2>
+      <p class="desc">Meditaciones guiadas y música para calmarte. Elige un tema.</p>
+      <div class="guia-chips" id="temasVideo">
+        <button class="chip activo" data-tema="guiada">Guiada</button>
+        <button class="chip" data-tema="respiracion">Respiración</button>
+        <button class="chip" data-tema="ansiedad">Ansiedad</button>
+        <button class="chip" data-tema="dormir">Dormir</button>
+        <button class="chip" data-tema="musica">Música</button>
+        <button class="chip" data-tema="naturaleza">Naturaleza</button>
+      </div>
+      <div class="videos-grid" id="videosGrid"></div>
+      <p class="credito">Videos de YouTube</p>
+
+      <div class="inmersivo card-suave">
+        <h3>Modo inmersivo</h3>
+        <p>Un paisaje en movimiento a pantalla completa con una guía de respiración encima.</p>
+        <div class="fondos-grid" id="fondosGrid"></div>
+        <p class="credito">Videos de <a href="https://pixabay.com" target="_blank" rel="noopener">Pixabay</a></p>
+      </div>
+    </section>
+
+    <!-- AUDIOS -->
+    <section id="audios" class="seccion">
+      <h2 class="titulo">Sonidos para relajarte</h2>
+      <p class="desc">Ponte audífonos, cierra los ojos y elige un sonido.</p>
+      <h3 class="subtitulo">Sonidos reales de la naturaleza</h3>
+      <div class="guia-chips" id="temasSonido">
+        <button class="chip activo" data-tema="lluvia">Lluvia</button>
+        <button class="chip" data-tema="olas">Olas</button>
+        <button class="chip" data-tema="bosque">Bosque</button>
+        <button class="chip" data-tema="rio">Río</button>
+        <button class="chip" data-tema="fuego">Fogata</button>
+        <button class="chip" data-tema="cuencos">Cuencos</button>
+      </div>
+      <div class="sonidos-lista" id="sonidosLista"></div>
+      <p class="credito">Sonidos de <a href="https://freesound.org" target="_blank" rel="noopener">Freesound.org</a></p>
+
+      <h3 class="subtitulo">Mezclador (funciona sin internet, puedes combinar varios)</h3>
+      <div class="audios-grid">
+        <div class="audio-card" data-sonido="lluvia" style="--c:#A8C8E8"><span class="icono-suave"></span><h3>Lluvia suave</h3><input type="range" min="0" max="100" value="60" class="vol" aria-label="Volumen lluvia"><button class="btn-play" aria-label="Reproducir">▶</button></div>
+        <div class="audio-card" data-sonido="olas" style="--c:#9ED8D0"><span class="icono-suave"></span><h3>Olas del mar</h3><input type="range" min="0" max="100" value="60" class="vol" aria-label="Volumen olas"><button class="btn-play" aria-label="Reproducir">▶</button></div>
+        <div class="audio-card" data-sonido="viento" style="--c:#C9D8B6"><span class="icono-suave"></span><h3>Viento</h3><input type="range" min="0" max="100" value="50" class="vol" aria-label="Volumen viento"><button class="btn-play" aria-label="Reproducir">▶</button></div>
+        <div class="audio-card" data-sonido="cuenco" style="--c:#E3C7E8"><span class="icono-suave"></span><h3>Cuenco tibetano</h3><input type="range" min="0" max="100" value="50" class="vol" aria-label="Volumen cuenco"><button class="btn-play" aria-label="Reproducir">▶</button></div>
+        <div class="audio-card" data-sonido="marron" style="--c:#E8D3B9"><span class="icono-suave"></span><h3>Ruido marrón</h3><input type="range" min="0" max="100" value="50" class="vol" aria-label="Volumen ruido marrón"><button class="btn-play" aria-label="Reproducir">▶</button></div>
+        <div class="audio-card" data-sonido="pads" style="--c:#F2C4C4"><span class="icono-suave"></span><h3>Melodía flotante</h3><input type="range" min="0" max="100" value="45" class="vol" aria-label="Volumen melodía"><button class="btn-play" aria-label="Reproducir">▶</button></div>
+      </div>
+      <div class="temporizador card-suave">
+        <span>Apagar en:</span>
+        <button class="chip" data-min="5">5 min</button>
+        <button class="chip" data-min="15">15 min</button>
+        <button class="chip" data-min="30">30 min</button>
+        <span id="tiempoRestante" class="tiempo"></span>
+        <button class="btn btn-suave" id="pararTodo">Detener todo</button>
+      </div>
+    </section>
+
+    <!-- JUEGOS -->
+    <section id="juegos" class="seccion">
+      <h2 class="titulo">Mini juegos para tus emociones</h2>
+      <p class="desc">Juega sin presión. Cada juego te ayuda a calmarte o a reconocer lo que sientes.</p>
+      <div class="tabs" role="tablist">
+        <button class="tab activo" data-juego="respira">Respira</button>
+        <button class="tab" data-juego="adivina">¿Qué emoción es?</button>
+        <button class="tab" data-juego="burbujas">Suelta preocupaciones</button>
+        <button class="tab" data-juego="memorama">Memorama</button>
+      </div>
+
+      <div class="juego card-suave activo" id="juego-respira">
+        <p class="instruccion">Sigue la burbuja: inhala cuando crece, sostén, exhala cuando se encoge.</p>
+        <div class="respira-zona">
+          <div class="respira-burbuja" id="burbujaRespira"><span id="textoRespira">Toca para empezar</span></div>
+        </div>
+        <p class="contador">Ciclos completados: <strong id="ciclos">0</strong></p>
+      </div>
+
+      <div class="juego card-suave" id="juego-adivina">
+        <p class="instruccion">Lee la situación y elige qué emoción sentiría esa persona.</p>
+        <div class="progreso"><div class="progreso-barra" id="progresoAdivina"></div></div>
+        <p class="situacion" id="situacion"></p>
+        <div class="opciones" id="opciones"></div>
+        <p class="feedback" id="feedback"></p>
+        <button class="btn btn-principal oculto" id="siguiente">Siguiente</button>
+      </div>
+
+      <div class="juego card-suave" id="juego-burbujas">
+        <p class="instruccion">Escribe una preocupación, conviértela en burbuja y tócala para dejarla ir.</p>
+        <div class="burbuja-form">
+          <input type="text" id="preocupacion" placeholder="Me preocupa..." maxlength="60">
+          <button class="btn btn-principal" id="crearBurbuja">Crear burbuja</button>
+        </div>
+        <div class="cielo" id="cielo"><p class="mensaje-cielo" id="mensajeCielo">Tus burbujas aparecerán aquí</p></div>
+      </div>
+
+      <div class="juego card-suave" id="juego-memorama">
+        <p class="instruccion">Une cada emoji con el nombre de su emoción.</p>
+        <div class="memo-info">Movimientos: <strong id="movimientos">0</strong> <button class="btn btn-suave" id="reiniciarMemo">Reiniciar</button></div>
+        <div class="memorama" id="memorama"></div>
+      </div>
+    </section>
+
+    <!-- GUÍA -->
+    <section id="guia" class="seccion">
+      <h2 class="titulo">Guía para manejar tus emociones</h2>
+      <p class="desc">Toca una emoción para saber qué es, cómo se siente y qué puedes hacer.</p>
+      <div class="guia-chips" id="guiaChips"></div>
+      <div class="guia-detalle card-suave" id="guiaDetalle"></div>
+
+      <div class="ayuda card-suave">
+        <h3>No tienes que pasarlo solo</h3>
+        <p>Hablar con un amigo, un familiar o un profesor de confianza ayuda mucho. Si sientes que no puedes más, llama a la <strong>Línea de la Vida: 800 911 2000</strong> (México, gratis, 24 horas).</p>
+        <a class="btn btn-principal" href="tel:8009112000">Llamar ahora</a>
+      </div>
+    </section>
+  </main>
+
+  <footer>Refugio Amigo · Hecho con calma</footer>
+
+  <!-- Pregunta diaria: ¿cómo te sientes hoy? -->
+  <div class="modal oculto" id="modalCheckin" role="dialog" aria-labelledby="tituloCheckin">
+    <div class="modal-caja checkin">
+      <p class="saludo">Hola, {{ usuario.nombre }}</p>
+      <h2 id="tituloCheckin">¿Cómo te sientes hoy?</h2>
+      <div class="checkin-grid">
+        {% for clave, e in emociones.items() %}
+        <button class="checkin-op" data-emocion="{{ clave }}" style="--c: {{ e.color }}">
+          <span class="emoji">{{ e.emoji }}</span><span>{{ e.nombre }}</span>
+        </button>
+        {% endfor %}
+      </div>
+      <div class="checkin-extra oculto" id="checkinExtra">
+        <label for="checkinIntensidad">¿Qué tan fuerte? <strong id="checkinValor">5</strong>/10</label>
+        <input type="range" id="checkinIntensidad" min="1" max="10" value="5">
+        <textarea id="checkinNota" placeholder="Si quieres, cuéntame por qué (se guarda en tu diario)" maxlength="5000"></textarea>
+      </div>
+      <div class="checkin-botones">
+        <button class="btn btn-suave" id="checkinLuego">Ahora no</button>
+        <button class="btn btn-principal" id="checkinGuardar" disabled>Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal oculto" id="modalRespira">
+    <div class="modal-caja">
+      <div class="respira-burbuja grande" id="burbujaModal"><span id="textoModal">Inhala</span></div>
+      <p id="tiempoModal">60 s</p>
+      <button class="btn btn-suave" id="cerrarModal">Cerrar</button>
+    </div>
+  </div>
+
+  <div class="modal oculto" id="modalVideo">
+    <div class="modal-caja video-caja">
+      <div class="video-marco"><iframe id="iframeVideo" title="Video de meditación" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>
+      <button class="btn btn-suave" id="cerrarVideo">Cerrar</button>
+    </div>
+  </div>
+
+  <div class="inmersivo-pantalla oculto" id="pantallaInmersiva">
+    <video id="videoFondo" muted loop playsinline></video>
+    <div class="inmersivo-capa">
+      <div class="respira-burbuja grande vidrio" id="burbujaInmersiva"><span id="textoInmersivo">Inhala</span></div>
+      <button class="btn btn-suave" id="salirInmersivo">Salir</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="{{ url_for('static', filename='js/comun.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/audio.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/juegos.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/media.js') }}"></script>
+</body>
+</html>

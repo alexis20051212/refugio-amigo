@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <meta name="referrer" content="no-referrer">
+  <title>Nueva contraseña · Refugio Amigo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body class="pagina-auth">
+  <div class="blobs" aria-hidden="true">
+    <span class="blob b1"></span><span class="blob b2"></span>
+    <span class="blob b3"></span><span class="blob b4"></span>
+  </div>
+  <main class="auth-contenedor una-columna">
+    <div class="auth-tarjeta card-suave">
+      {% if valido %}
+      <form id="formRestablecer" class="auth-form" data-token="{{ token }}" novalidate>
+        <h2>Crea una contraseña nueva</h2>
+        <p class="texto-suave">Al guardarla se cerrará tu sesión en los demás dispositivos.</p>
+        <label>Contraseña nueva
+          <span class="campo-pass">
+            <input type="password" name="password" autocomplete="new-password" maxlength="128" required>
+            <button type="button" class="ver-pass" aria-label="Mostrar contraseña">Ver</button>
+          </span>
+        </label>
+        <div class="medidor-zona" id="medidorRestablecer"></div>
+        <label>Repítela<input type="password" name="password2" autocomplete="new-password" maxlength="128" required></label>
+        <div class="error" aria-live="polite"></div>
+        <button class="btn btn-principal ancho" type="submit">Guardar y entrar</button>
+      </form>
+      {% else %}
+      <div class="auth-form">
+        <h2>Este enlace ya no funciona</h2>
+        <p class="texto-suave">Puede que haya vencido (duran 30 minutos) o que ya se haya usado. Pide uno nuevo.</p>
+        <a class="btn btn-principal ancho" href="{{ url_for('paginas.login') }}#recuperar">Pedir otro enlace</a>
+      </div>
+      {% endif %}
+    </div>
+  </main>
+  <script src="{{ url_for('static', filename='js/password.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/restablecer.js') }}"></script>
+</body>
+</html>
