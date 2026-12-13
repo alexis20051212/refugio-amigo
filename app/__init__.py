@@ -36,11 +36,16 @@ def create_app(entorno=None, **extra):
     app.before_request(seguridad.verificar_csrf)
     app.after_request(seguridad.aplicar_cabeceras)
     app.jinja_env.globals["csrf_token"] = seguridad.token_csrf
+    app.jinja_env.globals["es_admin"] = seguridad.es_admin
 
     # Blueprints: cada módulo maneja una parte de la app
-    from .rutas import auth, diario, emociones, media, paginas, perfil
-    for bp in (paginas.bp, auth.bp, diario.bp, emociones.bp, perfil.bp, media.bp):
+    from .rutas import admin, auth, diario, emociones, gratitud, media, paginas, perfil
+    for bp in (paginas.bp, auth.bp, diario.bp, emociones.bp, gratitud.bp, perfil.bp, media.bp, admin.bp):
         app.register_blueprint(bp)
+
+    # Recordatorio diario por correo (hilo en segundo plano)
+    from .servicios import recordatorios
+    recordatorios.iniciar(app)
 
     # Errores en formato JSON para la API, sin mostrar detalles internos
     @app.errorhandler(ErrorServicio)

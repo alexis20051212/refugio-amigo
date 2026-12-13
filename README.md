@@ -17,21 +17,56 @@ Abre http://127.0.0.1:5000 y crea tu cuenta.
 Para correr las pruebas automáticas: `python -m pytest -v` (son 25 pruebas).
 
 ## Funciones
-- **Cuenta propia:** registro, inicio de sesión y recuperación de contraseña por correo.
-- **Pregunta diaria:** al abrir la página te pregunta "¿Cómo te sientes hoy?" y eliges entre 10 emociones:
-  - Feliz, enamorado, emocionado, tranquilo, cansado
-  - Confundido, ansioso, triste, asustado, enojado
-- **Diario privado:** cada persona solo ve sus propias notas.
+
+### Para el usuario
+- **Cuenta propia:**
+  - Registro con **verificación de correo**: sin confirmar el correo no se puede usar la página.
+  - Inicio de sesión y recuperación de contraseña por correo.
+- **Pregunta diaria:** al abrir la página te pregunta "¿Cómo te sientes hoy?" y eliges entre 10 emociones.
+- **Recordatorio diario:** a la hora que elijas, si ese día todavía no registras tu emoción. Hay dos formas:
+  - **Por correo:** llega aunque no tengas la página abierta.
+  - **Notificación en el dispositivo:** aparece cuando la página o la app instalada están abiertas.
+- **Racha:** "Llevas 7 días registrando tus emociones", con medallas a los 3, 7 y 30 días seguidos.
+- **Diario privado:**
+  - Etiquetas: escuela, familia, amigos, pareja, salud, trabajo, yo.
+  - **Buscador** por palabra, etiqueta y rango de fechas. Resalta la palabra encontrada.
+- **3 cosas buenas de hoy:** una sección de gratitud. En un día bajo (por ejemplo, si registras tristeza), la página te muestra algo bueno que escribiste antes.
 - **Perfil:**
-  - Foto de perfil, nombre y una frase sobre ti.
-  - Estadísticas de tus registros.
-  - Gráfica de cómo cambia tu ánimo en 7, 30 o 90 días.
-  - Calendario con la emoción de cada día. Al tocar un día ves lo que sentiste y lo que escribiste.
-- **Medita y relájate:**
-  - Videos de YouTube y Pixabay.
-  - Sonidos de Freesound.
-  - Un mezclador de sonidos que funciona sin internet.
-- **4 mini juegos** y una **guía para manejar cada emoción**.
+  - Foto de perfil.
+  - Gráfica de cómo cambia tu ánimo.
+  - Calendario con lo que sentiste, lo que escribiste y tus cosas buenas de cada día.
+- **Exportar a PDF:** tu historial de un mes (resumen, emociones, notas y gratitud), por ejemplo para llevarlo a tu psicólogo.
+- **Modo oscuro** con los mismos colores suaves. Respeta el tema de tu dispositivo y se puede cambiar con un botón.
+
+### Para relajarse
+- Videos de YouTube y Pixabay, sonidos de Freesound y un mezclador de sonidos que funciona sin internet.
+- **6 mini juegos:**
+  - Globo de respiración
+  - ¿Qué emoción es?
+  - Suelta preocupaciones
+  - Memorama
+  - **Jardín emocional:** la planta crece con cada día que registras, y sus flores toman el color de tus emociones.
+  - **Rueda de emociones:** 18 emociones específicas, como frustrado, orgulloso o nostálgico, con su definición, un ejemplo y un consejo.
+
+### Técnico
+- **App instalable (PWA):**
+  - Se instala en el celular o la computadora.
+  - **Sin internet** muestra una página con el globo de respiración, sonidos relajantes y la técnica 5-4-3-2-1.
+- **Panel de administrador** (`/admin`):
+  - Solo con estadísticas **anónimas**: usuarios, actividad, emociones que predominan, ánimo promedio y horas de registro.
+  - Nunca muestra notas ni datos de una persona.
+- **38 pruebas automáticas** (`python -m pytest -v`).
+
+### Configuración nueva en `.env`
+| Variable | Para qué |
+|---|---|
+| `VERIFICAR_CORREO=1` | Pide confirmar el correo al registrarse. |
+| `ADMIN_CORREOS=tu@correo.com` | Correos que pueden entrar al panel de administrador (separados por coma). |
+| `RECORDATORIOS_ACTIVOS=1` | Activa el envío del recordatorio diario por correo. |
+
+Al actualizar desde una versión anterior **no se pierden datos**:
+- La base de datos recibe las columnas nuevas automáticamente.
+- Las cuentas que ya existían quedan como verificadas.
 
 ---
 
@@ -48,7 +83,9 @@ refugio-amigo/
 │   ├── seguridad.py            CSRF, límites, sesiones, cabeceras
 │   ├── datos/emociones.py      Catálogo de emociones
 │   ├── servicios/              Service Layer: lógica de negocio
-│   │   ├── auth_service.py         registro, login, bloqueo, recuperación
+│   │   ├── auth_service.py         registro, verificación, login, bloqueo, recuperación
+│   │   ├── recordatorios.py        recordatorio diario (hilo en segundo plano)
+│   │   ├── pdf_service.py          exportar el historial a PDF
 │   │   ├── politica_password.py    reglas de contraseñas seguras
 │   │   ├── correo.py               envío de correos
 │   │   ├── emociones_service.py    historial y tendencia
@@ -57,7 +94,7 @@ refugio-amigo/
 │   ├── rutas/                  Blueprints: un archivo por módulo
 │   ├── templates/              HTML (Jinja)
 │   └── static/                 CSS, JS y Chart.js local
-└── tests/test_seguridad.py     Pruebas automáticas
+└── tests/                      Pruebas automáticas (seguridad y funciones)
 ```
 
 | Patrón | Dónde | Para qué |
@@ -70,7 +107,8 @@ refugio-amigo/
 | **Adapter** | `proveedores_media.py` | Convertir la respuesta de cada API a un mismo formato. |
 | **Factory** | `crear_enviador()`, `crear_proveedores()` | Elegir qué clase usar según la configuración. |
 | **Decorator** | `@login_requerido`, `@limitar()` | Agregar seguridad a una ruta sin tocar su código. |
-| **Module (JS)** | `password.js` (`ContrasenaSegura`) | Encapsular el medidor y el generador de contraseñas. |
+| **Module (JS)** | `password.js`, `pwa.js` | Encapsular el medidor de contraseñas y el recordatorio del navegador. |
+| **Observer** | eventos `racha` y `tema-cambiado` | El jardín y las gráficas se actualizan solos cuando cambia la racha o el tema. |
 
 ---
 
@@ -133,6 +171,14 @@ Sin SMTP configurado, el enlace aparece en la terminal, lo cual es útil para pr
   - Se recortan a 400×400 y se **borran los metadatos EXIF**, incluida la ubicación GPS.
   - Se guardan con nombre aleatorio **fuera de `/static`**, y solo su dueño puede verlas.
 - **Claves de APIs:** viven en `.env` y nunca llegan al navegador.
+- **Verificación de correo:**
+  - Token de un solo uso que dura 24 horas. Se guarda solo su hash.
+  - Restablecer la contraseña desde el correo también cuenta como verificación.
+- **Panel de administrador:**
+  - Solo para los correos de `ADMIN_CORREOS`. A los demás les responde "no existe" (404), para no revelar que la ruta existe.
+  - Solo da conteos y promedios.
+- **App instalable:** el service worker solo guarda en caché archivos públicos. **Nunca** guarda datos de `/api` ni fotos.
+- **PDF:** el texto del usuario se escapa antes de ponerlo en el documento.
 - **Registro de eventos de seguridad:**
   - Se anotan los intentos fallidos, los bloqueos y las recuperaciones.
   - Nunca se anotan contraseñas.

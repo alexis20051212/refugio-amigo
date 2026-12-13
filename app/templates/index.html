@@ -5,11 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="csrf-token" content="{{ csrf_token() }}">
   <title>Refugio Amigo · Un lugar para respirar</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+  {% include '_head.html' %}
 </head>
-<body data-nombre="{{ usuario.nombre }}">
+<body data-nombre="{{ usuario.nombre }}" data-sesion="1">
   {% set pagina = 'inicio' %}
   {% from '_globo.html' import globo %}
   {% include '_cabecera.html' %}
@@ -19,6 +17,7 @@
     <section id="inicio" class="seccion hero">
       <div class="hero-texto">
         <p class="saludo" id="saludo">Hola, {{ usuario.nombre }}</p>
+        <a href="{{ url_for('paginas.perfil') }}#racha" class="racha-badge oculto" id="rachaBadge"></a>
         <h1>Aquí puedes <span class="resaltado">respirar</span>,<br>sin prisa y sin juicios.</h1>
         <p class="sub">Un rincón amigo para escribir lo que sientes, escuchar sonidos que calman y aprender a entender tus emociones.</p>
         <div class="frase-amiga card-suave">
@@ -71,6 +70,11 @@
         <div class="card-suave escribir">
           <p class="sugerencia" id="sugerencia">¿Qué es lo que más ocupa tu mente hoy?</p>
           <textarea id="textoDiario" placeholder="Hoy me siento..." maxlength="5000"></textarea>
+          <div class="etiquetas-elegir" id="etiquetasNota" aria-label="Etiquetas de la nota">
+            {% for clave, nombre in etiquetas.items() %}
+            <button type="button" class="etiqueta" data-etiqueta="{{ clave }}" aria-pressed="false">{{ nombre }}</button>
+            {% endfor %}
+          </div>
           <div class="diario-acciones">
             <select id="emocionDiario">
               <option value="">¿Qué emoción acompaña esto?</option>
@@ -83,7 +87,49 @@
             <button class="btn btn-principal" id="guardarDiario">Guardar</button>
           </div>
         </div>
-        <div class="entradas" id="listaEntradas"></div>
+        <div class="diario-columna">
+          <form class="buscador card-suave" id="buscador" role="search">
+            <input type="search" name="q" placeholder="Buscar en mis notas" maxlength="100" aria-label="Buscar palabra">
+            <div class="buscador-filtros">
+              <select name="etiqueta" aria-label="Filtrar por etiqueta">
+                <option value="">Todas las etiquetas</option>
+                {% for clave, nombre in etiquetas.items() %}<option value="{{ clave }}">{{ nombre }}</option>{% endfor %}
+              </select>
+              <label>Desde<input type="date" name="desde"></label>
+              <label>Hasta<input type="date" name="hasta"></label>
+            </div>
+            <div class="buscador-acciones">
+              <span class="buscador-info" id="infoBusqueda"></span>
+              <button type="button" class="enlace-boton" id="limpiarBusqueda">Limpiar</button>
+              <button type="submit" class="btn btn-suave">Buscar</button>
+            </div>
+          </form>
+          <div class="entradas" id="listaEntradas"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- GRATITUD -->
+    <section id="gratitud" class="seccion">
+      <h2 class="titulo">3 cosas buenas de hoy</h2>
+      <p class="desc">Pueden ser pequeñas: un café rico, un mensaje bonito, una clase que salió bien. Guardarlas te ayuda en los días difíciles.</p>
+      <div class="gratitud-layout">
+        <form class="card-suave gratitud-form" id="formGratitud">
+          <label><span class="num-gratitud">1</span><input type="text" name="cosa" maxlength="200" placeholder="Hoy me alegró..."></label>
+          <label><span class="num-gratitud">2</span><input type="text" name="cosa" maxlength="200" placeholder="Agradezco..."></label>
+          <label><span class="num-gratitud">3</span><input type="text" name="cosa" maxlength="200" placeholder="Algo que salió bien..."></label>
+          <button type="submit" class="btn btn-principal">Guardar mis cosas buenas</button>
+        </form>
+        <div class="card-suave gratitud-recuerdo">
+          <h3>Para un día difícil</h3>
+          <p class="texto-suave">Lee algo bueno que escribiste antes.</p>
+          <blockquote id="recuerdoGratitud" class="recuerdo">Cuando guardes tus primeras cosas buenas, aparecerán aquí.</blockquote>
+          <div class="fila-botones">
+            <button type="button" class="btn btn-suave" id="otroRecuerdo">Otro recuerdo</button>
+            <button type="button" class="btn btn-suave" id="verGratitud">Ver todas</button>
+          </div>
+          <div class="gratitud-lista oculto" id="listaGratitud"></div>
+        </div>
       </div>
     </section>
 
@@ -154,6 +200,8 @@
         <button class="tab" data-juego="adivina">¿Qué emoción es?</button>
         <button class="tab" data-juego="burbujas">Suelta preocupaciones</button>
         <button class="tab" data-juego="memorama">Memorama</button>
+        <button class="tab" data-juego="jardin">Jardín emocional</button>
+        <button class="tab" data-juego="rueda">Rueda de emociones</button>
       </div>
 
       <div class="juego card-suave activo" id="juego-respira">
@@ -186,6 +234,22 @@
         <p class="instruccion">Une cada emoji con el nombre de su emoción.</p>
         <div class="memo-info">Movimientos: <strong id="movimientos">0</strong> <button class="btn btn-suave" id="reiniciarMemo">Reiniciar</button></div>
         <div class="memorama" id="memorama"></div>
+      </div>
+
+      <div class="juego card-suave" id="juego-jardin">
+        <p class="instruccion">Cada día que registras cómo te sientes, tu planta crece. Las flores toman el color de tus emociones recientes.</p>
+        <div class="jardin-zona"><svg id="jardin" viewBox="0 0 300 300" role="img" aria-label="Tu planta"></svg></div>
+        <p class="jardin-texto" id="jardinTexto"></p>
+      </div>
+
+      <div class="juego card-suave" id="juego-rueda">
+        <p class="instruccion">Gira la rueda y conoce emociones más específicas. Ponerle el nombre exacto a lo que sientes ayuda a manejarlo.</p>
+        <div class="rueda-zona">
+          <div class="rueda-puntero" aria-hidden="true"></div>
+          <svg id="rueda" class="rueda" viewBox="-160 -160 320 320" role="img" aria-label="Rueda de emociones"></svg>
+          <button class="btn btn-principal rueda-boton" id="girarRueda">Girar</button>
+        </div>
+        <div class="rueda-resultado oculto" id="ruedaResultado" aria-live="polite"></div>
       </div>
     </section>
 
@@ -260,5 +324,6 @@
   <script src="{{ url_for('static', filename='js/audio.js') }}"></script>
   <script src="{{ url_for('static', filename='js/juegos.js') }}"></script>
   <script src="{{ url_for('static', filename='js/media.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/pwa.js') }}"></script>
 </body>
 </html>

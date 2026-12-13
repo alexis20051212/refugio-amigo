@@ -1,8 +1,8 @@
 """Servicio de emociones: registro, resumen semanal, historial por día y tendencia."""
 from datetime import date, datetime, timedelta
 
-from ..datos.emociones import EMOCIONES
-from ..repositorios import EntradaRepositorio, RegistroRepositorio
+from ..datos.emociones import EMOCIONES, MEDALLAS
+from ..repositorios import EntradaRepositorio, GratitudRepositorio, RegistroRepositorio
 from .auth_service import ErrorServicio
 
 
@@ -43,7 +43,11 @@ def historial_mes(uid, mes):
         d["emociones"].append({"emocion": r["emocion"], "intensidad": r["intensidad"], "hora": r["fecha"][11:16]})
     for n in EntradaRepositorio.del_mes(uid, mes):
         d = dias.setdefault(n["fecha"][:10], {"emociones": [], "notas": []})
-        d["notas"].append({"id": n["id"], "texto": n["texto"], "emocion": n["emocion"], "hora": n["fecha"][11:16]})
+        d["notas"].append({"id": n["id"], "texto": n["texto"], "emocion": n["emocion"], "hora": n["fecha"][11:16],
+                           "etiquetas": [e for e in (n["etiquetas"] or "").split(",") if e]})
+    for g in GratitudRepositorio.del_mes(uid, mes):
+        d = dias.setdefault(g["dia"], {"emociones": [], "notas": []})
+        d["gratitud"] = [c for c in (g["cosa1"], g["cosa2"], g["cosa3"]) if c]
     for d in dias.values():
         valores = [EMOCIONES[e["emocion"]]["valor"] for e in d["emociones"] if e["emocion"] in EMOCIONES]
         d["promedio"] = round(sum(valores) / len(valores), 2) if valores else None
@@ -66,3 +70,37 @@ def tendencia(uid, dias):
         vals = por_dia.get(dia)
         serie.append({"dia": dia, "valor": round(sum(vals) / len(vals), 2) if vals else None})
     return serie
+
+
+def calcular_racha(dias_iso, hoy=None):
+    """
+    dias_iso: lista ordenada de días con registro ("AAAA-MM-DD").
+    La racha actual cuenta desde hoy, o desde ayer si hoy todavía no registras (no se pierde a media mañana).
+    """
+    hoy = hoy or date.today()
+    dias = {date.fromisoformat(d) for d in dias_iso}
+    actual = 0
+    cursor = hoy if hoy in dias else hoy - timedelta(days=1)
+    while cursor in dias:
+        actual += 1
+        cursor -= timedelta(days=1)
+    mejor, seguidos, anterior = 0, 0, None
+    for d in sorted(dias):
+        seguidos = seguidos + 1 if anterior and d - anterior == timedelta(days=1) else 1
+        mejor = max(mejor, seguidos)
+        anterior = d
+    return actual, mejor
+
+
+def racha(uid):
+    dias = RegistroRepositorio.dias_registrados(uid)
+    actual, mejor = calcular_racha(dias)
+    return {
+        "actual": actual,
+        "mejor": mejor,
+        "total_dias": len(dias),
+        "hoy": date.today().isoformat() in dias,
+        "medallas": [{**m, "ganada": mejor >= m["dias"]} for m in MEDALLAS],
+        "siguiente": next((m for m in MEDALLAS if actual < m["dias"]), None),
+        "recientes": RegistroRepositorio.recientes(uid, 12),
+    }

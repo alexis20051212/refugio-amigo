@@ -71,9 +71,9 @@ $("#checkinGuardar").addEventListener("click", async () => {
     });
     $("#modalCheckin").classList.add("oculto");
     mostrarRespuesta(consejo);
-    toast("Gracias por contarme cómo estás");
     cargarResumen();
     cargarEntradas();
+    cargarRacha(true);
   } catch (e) { toast(e.message); }
 });
 
@@ -87,7 +87,7 @@ $$(".emocion-btn").forEach(b => b.addEventListener("click", () => {
 }));
 $("#intensidad").addEventListener("input", e => ($("#valorIntensidad").textContent = e.target.value));
 
-function mostrarRespuesta(c) {
+async function mostrarRespuesta(c) {
   const caja = $("#respuestaEmocion");
   caja.style.setProperty("--c", c.color);
   caja.innerHTML = `
@@ -95,6 +95,32 @@ function mostrarRespuesta(c) {
     <p>${c.que_es}</p>
     <ul>${c.consejos.slice(0, 3).map(x => `<li>${x}</li>`).join("")}</ul>`;
   caja.classList.remove("oculto");
+  // En un día bajo, recordarle algo bueno que escribió antes
+  if (c.valor <= 2) {
+    try {
+      const r = await api("/api/gratitud/recuerdo");
+      if (r) caja.insertAdjacentHTML("beforeend", `
+        <div class="recuerdo-mini"><strong>Algo bueno que escribiste el ${fechaBonita(r.dia)}:</strong>
+        <p>${escaparHTML(r.cosa)}</p></div>`);
+    } catch { /* sin recuerdos */ }
+  }
+}
+
+// ---------- Racha ----------
+async function cargarRacha(avisar = false) {
+  try {
+    const r = await api("/api/emociones/racha");
+    const badge = $("#rachaBadge");
+    if (r.actual > 0) {
+      badge.textContent = r.actual === 1 ? "Llevas 1 día registrando tus emociones" : `Llevas ${r.actual} días seguidos registrando tus emociones`;
+      badge.classList.remove("oculto");
+    } else badge.classList.add("oculto");
+    if (avisar) {
+      const nueva = r.medallas.find(m => m.dias === r.actual);
+      toast(nueva ? `Ganaste la medalla "${nueva.nombre}"` : `Racha: ${r.actual} ${r.actual === 1 ? "día" : "días"}`);
+    }
+    window.dispatchEvent(new CustomEvent("racha", { detail: r }));
+  } catch { /* sin datos */ }
 }
 
 $("#guardarEmocion").addEventListener("click", async () => {
@@ -105,8 +131,8 @@ $("#guardarEmocion").addEventListener("click", async () => {
       body: JSON.stringify({ emocion: emocionElegida, intensidad: $("#intensidad").value }),
     });
     mostrarRespuesta(consejo);
-    toast("Registrado en tu historial");
     cargarResumen();
+    cargarRacha(true);
   } catch (e) { toast(e.message); }
 });
 
@@ -156,26 +182,56 @@ $("#soltar").addEventListener("click", () => {
   }, 1400);
 });
 
+let ETIQUETAS = {};
+$$("#etiquetasNota .etiqueta").forEach(b => b.addEventListener("click", () => {
+  const activa = b.getAttribute("aria-pressed") === "true";
+  b.setAttribute("aria-pressed", String(!activa));
+}));
+const etiquetasElegidas = () => $$("#etiquetasNota .etiqueta[aria-pressed=true]").map(b => b.dataset.etiqueta);
+
 $("#guardarDiario").addEventListener("click", async () => {
   const texto = $("#textoDiario").value.trim();
   if (!texto) return toast("Escribe algo antes de guardar");
   try {
     await api("/api/entradas", {
       method: "POST",
-      body: JSON.stringify({ texto, emocion: $("#emocionDiario").value }),
+      body: JSON.stringify({ texto, emocion: $("#emocionDiario").value, etiquetas: etiquetasElegidas() }),
     });
     $("#textoDiario").value = "";
+    $$("#etiquetasNota .etiqueta").forEach(b => b.setAttribute("aria-pressed", "false"));
     toast("Guardado en tu diario");
     cargarEntradas();
   } catch (e) { toast(e.message); }
 });
 
+// ----- Buscador del diario -----
+function filtrosBusqueda() {
+  const f = new FormData($("#buscador"));
+  const p = new URLSearchParams();
+  for (const [k, v] of f) if (v) p.set(k, v);
+  return p;
+}
+$("#buscador").addEventListener("submit", e => { e.preventDefault(); cargarEntradas(); });
+$("#limpiarBusqueda").addEventListener("click", () => { $("#buscador").reset(); cargarEntradas(); });
+
+function resaltar(texto, palabra) {
+  const seguro = escaparHTML(texto);
+  if (!palabra) return seguro;
+  const p = escaparHTML(palabra).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return seguro.replace(new RegExp(p, "gi"), m => `<mark>${m}</mark>`);
+}
+
 async function cargarEntradas() {
   try {
-    const entradas = await api("/api/entradas");
+    const filtros = filtrosBusqueda();
+    const buscando = [...filtros.keys()].length > 0;
+    const entradas = await api("/api/entradas" + (buscando ? "?" + filtros : ""));
     const lista = $("#listaEntradas");
+    $("#infoBusqueda").textContent = buscando ? `${entradas.length} ${entradas.length === 1 ? "nota encontrada" : "notas encontradas"}` : "";
     if (!entradas.length) {
-      lista.innerHTML = `<p class="vacio">Aún no hay notas.<br>Tu primera página te espera.</p>`;
+      lista.innerHTML = buscando
+        ? `<p class="vacio">No encontramos notas con esos filtros.</p>`
+        : `<p class="vacio">Aún no hay notas.<br>Tu primera página te espera.</p>`;
       return;
     }
     lista.innerHTML = entradas.map(e => {
@@ -183,7 +239,9 @@ async function cargarEntradas() {
       return `<article class="entrada" style="--c:${c ? c.color : "var(--lavanda)"}">
         <div class="entrada-cabecera"><span>${c ? c.emoji + " " + c.nombre + " · " : ""}${e.fecha}</span>
         <button class="borrar" data-id="${e.id}" title="Borrar" aria-label="Borrar nota">✕</button></div>
-        <p>${escaparHTML(e.texto)}</p></article>`;
+        <p>${resaltar(e.texto, filtros.get("q"))}</p>
+        ${e.etiquetas?.length ? `<div class="etiquetas-nota">${e.etiquetas.map(t => `<span class="etiqueta mini">${escaparHTML(ETIQUETAS[t] || t)}</span>`).join("")}</div>` : ""}
+        </article>`;
     }).join("");
   } catch (e) { toast(e.message); }
 }
@@ -193,6 +251,48 @@ $("#listaEntradas").addEventListener("click", async e => {
   await api(`/api/entradas/${b.dataset.id}`, { method: "DELETE" });
   cargarEntradas();
 });
+
+// ---------- 3 cosas buenas ----------
+async function cargarGratitud() {
+  try {
+    const hoy = await api("/api/gratitud/hoy");
+    $$("#formGratitud input").forEach((inp, i) => (inp.value = hoy.cosas[i] || ""));
+    otroRecuerdo();
+  } catch { /* sin datos */ }
+}
+async function otroRecuerdo() {
+  try {
+    const r = await api("/api/gratitud/recuerdo");
+    const caja = $("#recuerdoGratitud");
+    caja.style.opacity = 0;
+    setTimeout(() => {
+      caja.innerHTML = r ? `${escaparHTML(r.cosa)}<cite>${fechaBonita(r.dia)}</cite>`
+                         : "Cuando guardes tus primeras cosas buenas, aparecerán aquí.";
+      caja.style.opacity = 1;
+    }, 400);
+  } catch { /* sin datos */ }
+}
+$("#formGratitud").addEventListener("submit", async e => {
+  e.preventDefault();
+  const cosas = $$("#formGratitud input").map(i => i.value.trim());
+  try {
+    await api("/api/gratitud", { method: "POST", body: JSON.stringify({ cosas }) });
+    toast("Guardado. Qué bonito día tuvo cosas buenas.");
+    if (!$("#listaGratitud").classList.contains("oculto")) verGratitud(true);
+  } catch (err) { toast(err.message); }
+});
+$("#otroRecuerdo").addEventListener("click", otroRecuerdo);
+async function verGratitud(forzar = false) {
+  const lista = $("#listaGratitud");
+  if (!forzar && !lista.classList.contains("oculto")) { lista.classList.add("oculto"); $("#verGratitud").textContent = "Ver todas"; return; }
+  const dias = await api("/api/gratitud");
+  lista.innerHTML = dias.length
+    ? dias.map(d => `<div class="gratitud-dia"><strong>${fechaBonita(d.dia)}</strong><ul>${d.cosas.map(c => `<li>${escaparHTML(c)}</li>`).join("")}</ul></div>`).join("")
+    : `<p class="vacio pequeno">Aún no guardas cosas buenas.</p>`;
+  lista.classList.remove("oculto");
+  $("#verGratitud").textContent = "Ocultar";
+}
+$("#verGratitud").addEventListener("click", () => verGratitud());
 
 // ---------- Guía de emociones ----------
 function mostrarGuia(clave) {
@@ -234,7 +334,14 @@ $("#cerrarModal").addEventListener("click", () => {
     $$("#guiaChips .chip").forEach(ch => ch.addEventListener("click", () => mostrarGuia(ch.dataset.e)));
     mostrarGuia("ansioso");
   } catch { toast("No se pudo conectar con el servidor"); }
+  try { ETIQUETAS = await api("/api/entradas/etiquetas"); } catch {}
   cargarResumen();
   cargarEntradas();
+  cargarGratitud();
+  cargarRacha();
   preguntarComoEstas();
+  if (new URLSearchParams(location.search).get("verificado")) {
+    toast("Correo confirmado. Bienvenido a Refugio Amigo");
+    history.replaceState(null, "", "/");
+  }
 })();

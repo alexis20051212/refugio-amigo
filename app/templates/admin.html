@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <meta name="robots" content="noindex">
+  <title>Panel de administrador · Refugio Amigo</title>
+  {% include '_head.html' %}
+</head>
+<body data-sesion="1">
+  {% set pagina = 'admin' %}
+  {% include '_cabecera.html' %}
+
+  <main class="perfil-main">
+    <section class="card-suave bloque">
+      <h1 class="titulo">Panel de administrador</h1>
+      <p class="texto-suave">Solo números generales y anónimos. Aquí nunca se ven notas, nombres ni el historial de una persona.</p>
+    </section>
+
+    <section class="stats stats-admin" id="totales"></section>
+
+    <section class="calendario-layout">
+      <div class="card-suave bloque">
+        <h2>Registros por día (30 días)</h2>
+        <div class="grafica-caja"><canvas id="graficaRegistros" aria-label="Registros por día"></canvas></div>
+      </div>
+      <div class="card-suave bloque">
+        <h2>Ánimo promedio de la comunidad</h2>
+        <div class="grafica-caja"><canvas id="graficaAnimoAdmin" aria-label="Ánimo promedio"></canvas></div>
+      </div>
+    </section>
+
+    <section class="calendario-layout">
+      <div class="card-suave bloque">
+        <h2>Emociones que predominan (30 días)</h2>
+        <div class="distribucion" id="distribucionAdmin"></div>
+      </div>
+      <div class="card-suave bloque">
+        <h2>¿A qué hora se registran?</h2>
+        <div class="grafica-caja"><canvas id="graficaHoras" aria-label="Registros por hora"></canvas></div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast"></div>
+  <script src="{{ url_for('static', filename='vendor/chart.umd.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/comun.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/pwa.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/admin.js') }}"></script>
+</body>
+</html>

@@ -33,6 +33,14 @@ class Config:
     MINUTOS_BLOQUEO = 15                                    # ...durante 15 minutos
     MINUTOS_TOKEN_RECUPERACION = 30
     VERIFICAR_FILTRACIONES = os.getenv("VERIFICAR_FILTRACIONES", "1") == "1"  # Have I Been Pwned
+    VERIFICAR_CORREO = os.getenv("VERIFICAR_CORREO", "1") == "1"   # pedir confirmar el correo al registrarse
+    HORAS_TOKEN_VERIFICACION = 24
+
+    # Correos con acceso al panel de administrador (separados por coma)
+    ADMIN_CORREOS = [c.strip().lower() for c in os.getenv("ADMIN_CORREOS", "").split(",") if c.strip()]
+
+    # Recordatorio diario por correo (revisa cada minuto mientras el servidor está encendido)
+    RECORDATORIOS_ACTIVOS = os.getenv("RECORDATORIOS_ACTIVOS", "1") == "1"
 
     # Correo (si SMTP_HOST está vacío, el enlace de recuperación se muestra en la terminal)
     SMTP_HOST = os.getenv("SMTP_HOST", "")
@@ -62,6 +70,8 @@ class PruebasConfig(Config):
     TESTING = True
     SECRET_KEY = "clave-solo-para-pruebas"
     VERIFICAR_FILTRACIONES = False
+    VERIFICAR_CORREO = False          # las pruebas que la necesitan la activan
+    RECORDATORIOS_ACTIVOS = False
     SMTP_HOST = ""
 
 

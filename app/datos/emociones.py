@@ -104,3 +104,22 @@ EMOCIONES = {
         ],
     },
 }
+
+
+# Etiquetas para clasificar las notas del diario
+ETIQUETAS = {
+    "escuela": "Escuela",
+    "familia": "Familia",
+    "amigos": "Amigos",
+    "pareja": "Pareja",
+    "salud": "Salud",
+    "trabajo": "Trabajo",
+    "yo": "Yo",
+}
+
+# Medallas por días seguidos registrando emociones
+MEDALLAS = [
+    {"dias": 3, "nombre": "Brote", "descripcion": "3 días seguidos cuidándote"},
+    {"dias": 7, "nombre": "Semana en calma", "descripcion": "7 días seguidos registrando cómo te sientes"},
+    {"dias": 30, "nombre": "Mes de cuidado", "descripcion": "30 días seguidos. Eso es constancia de verdad"},
+]

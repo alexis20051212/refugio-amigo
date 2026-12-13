@@ -1,7 +1,7 @@
 """API de cuentas: registro, inicio de sesión, recuperación y cambio de contraseña."""
 from flask import Blueprint, jsonify, request, session
 
-from ..seguridad import iniciar_sesion, limitar, login_requerido
+from ..seguridad import iniciar_sesion, limitar, login_requerido, sesion_requerida, usuario_actual
 from ..servicios import auth_service
 from ..servicios.politica_password import validar_password
 
@@ -63,3 +63,13 @@ def cambiar_password():
     u = auth_service.cambiar_password(session["uid"], d.get("actual"), d.get("nueva"))
     iniciar_sesion(u)                 # renueva esta sesión; las demás quedan cerradas
     return jsonify({"ok": True})
+
+
+@bp.post("/reenviar-verificacion")
+@sesion_requerida
+@limitar(3, 900)
+def reenviar_verificacion():
+    u = usuario_actual()
+    if not u["verificado"]:
+        auth_service.enviar_verificacion(u)
+    return jsonify({"ok": True, "mensaje": "Te enviamos un nuevo enlace. Revisa tu correo (y la carpeta de spam)."})

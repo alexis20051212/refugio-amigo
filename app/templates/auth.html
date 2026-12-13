@@ -5,11 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="csrf-token" content="{{ csrf_token() }}">
   <title>Entrar · Refugio Amigo</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+  {% include '_head.html' %}
 </head>
 <body class="pagina-auth">
+  <div class="tema-flotante">{% include '_boton_tema.html' %}</div>
   <div class="blobs" aria-hidden="true">
     <span class="blob b1"></span><span class="blob b2"></span>
     <span class="blob b3"></span><span class="blob b4"></span>

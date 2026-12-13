@@ -1,4 +1,6 @@
 """API del perfil."""
+import re
+
 from flask import Blueprint, jsonify, request, session, url_for
 
 from ..repositorios import EntradaRepositorio, RegistroRepositorio, UsuarioRepositorio
@@ -18,6 +20,7 @@ def ver():
         "nombre": u["nombre"], "correo": u["correo"], "bio": u["bio"] or "",
         "foto": url_for("paginas.foto", nombre=u["foto"]) if u["foto"] else None,
         "desde": u["creado"][:10],
+        "recordatorio": {"activo": bool(u["recordatorio_activo"]), "hora": u["recordatorio_hora"]},
         "estadisticas": {
             "notas": EntradaRepositorio.contar(u["id"]), "registros": total, "dias": dias,
             "frecuente": conteo[0]["emocion"] if conteo else None,
@@ -34,6 +37,17 @@ def editar():
     if not nombre:
         raise ErrorServicio("Tu nombre no puede quedar vacío")
     UsuarioRepositorio.actualizar_perfil(session["uid"], nombre, (d.get("bio") or "").strip()[:200])
+    return jsonify({"ok": True})
+
+
+@bp.put("/recordatorio")
+@login_requerido
+def recordatorio():
+    d = request.get_json(silent=True) or {}
+    hora = d.get("hora") or "20:00"
+    if not re.match(r"^([01]\d|2[0-3]):[0-5]\d$", hora):
+        raise ErrorServicio("Hora no válida")
+    UsuarioRepositorio.actualizar_recordatorio(session["uid"], bool(d.get("activo")), hora)
     return jsonify({"ok": True})
 
 

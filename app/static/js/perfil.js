@@ -1,5 +1,6 @@
 // ============ Pantalla de perfil ============
 let EMOCIONES = {};
+let ETIQUETAS = {};
 let grafica = null;
 let mesActual = new Date();      // mes que se ve en el calendario
 let historialMes = {};           // datos del mes cargado
@@ -61,6 +62,7 @@ $("#formPerfil").addEventListener("submit", async e => {
 // ---------- Estadísticas y distribución ----------
 async function cargarPerfil() {
   const p = await api("/api/perfil");
+  cargarRecordatorio(p);
   const s = p.estadisticas;
   $("#statDias").textContent = s.dias;
   $("#statRegistros").textContent = s.registros;
@@ -94,6 +96,10 @@ async function cargarGrafica(dias) {
     return `${Number(d)}/${Number(m)}`;
   });
   const valores = serie.map(p => p.valor);
+  const css = getComputedStyle(document.documentElement);
+  const cTexto = css.getPropertyValue("--texto-suave").trim();
+  const cLinea = css.getPropertyValue("--lavanda-fuerte").trim();
+  const cSuperficie = css.getPropertyValue("--superficie").trim();
   const ctx = $("#graficaAnimo").getContext("2d");
   const degradado = ctx.createLinearGradient(0, 0, 0, 260);
   degradado.addColorStop(0, "rgba(163, 139, 212, 0.35)");
@@ -106,14 +112,14 @@ async function cargarGrafica(dias) {
       labels: etiquetas,
       datasets: [{
         data: valores,
-        borderColor: "#A38BD4",
+        borderColor: cLinea,
         backgroundColor: degradado,
         fill: true,
         tension: 0.4,
         spanGaps: true,
         pointRadius: valores.map(v => (v == null ? 0 : 4)),
-        pointBackgroundColor: "#fff",
-        pointBorderColor: "#A38BD4",
+        pointBackgroundColor: cSuperficie,
+        pointBorderColor: cLinea,
         pointBorderWidth: 2,
         clip: false,
       }],
@@ -126,23 +132,26 @@ async function cargarGrafica(dias) {
       plugins: {
         legend: { display: false },
         tooltip: {
-          backgroundColor: "#fff", titleColor: "#4A4458", bodyColor: "#8A8398",
-          borderColor: "#EEE7F6", borderWidth: 1, padding: 10, displayColors: false,
+          backgroundColor: cSuperficie, titleColor: css.getPropertyValue("--texto").trim(), bodyColor: cTexto,
+          borderColor: css.getPropertyValue("--borde").trim(), borderWidth: 1, padding: 10, displayColors: false,
           callbacks: { label: c => "Ánimo: " + ETIQUETAS_ANIMO[Math.round(c.parsed.y)] },
         },
       },
       scales: {
         y: {
           min: 1, max: 5,
-          ticks: { stepSize: 1, color: "#8A8398", callback: v => ETIQUETAS_ANIMO[v] || "" },
+          ticks: { stepSize: 1, color: cTexto, callback: v => ETIQUETAS_ANIMO[v] || "" },
           grid: { color: "rgba(201, 184, 232, 0.25)" }, border: { display: false },
         },
-        x: { ticks: { color: "#8A8398", maxTicksLimit: 6, maxRotation: 0 }, grid: { display: false }, border: { display: false } },
+        x: { ticks: { color: cTexto, maxTicksLimit: 6, maxRotation: 0 }, grid: { display: false }, border: { display: false } },
       },
     },
   });
 }
+let diasGrafica = 30;
+document.addEventListener("tema-cambiado", () => cargarGrafica(diasGrafica));
 $$("#rangoDias button").forEach(b => b.addEventListener("click", () => {
+  diasGrafica = b.dataset.dias;
   $$("#rangoDias button").forEach(x => x.classList.remove("activo"));
   b.classList.add("activo");
   cargarGrafica(b.dataset.dias);
@@ -224,10 +233,15 @@ function mostrarDia(iso) {
         const c = EMOCIONES[n.emocion];
         return `<article class="entrada" style="--c:${c ? c.color : "var(--lavanda)"}">
           <div class="entrada-cabecera"><span>${c ? c.emoji + " " + c.nombre + " · " : ""}${n.hora}</span></div>
-          <p>${escaparHTML(n.texto)}</p></article>`;
+          <p>${escaparHTML(n.texto)}</p>
+          ${n.etiquetas?.length ? `<div class="etiquetas-nota">${n.etiquetas.map(t => `<span class="etiqueta mini">${escaparHTML(ETIQUETAS[t] || t)}</span>`).join("")}</div>` : ""}
+          </article>`;
       }).join("")}`
     : `<p class="vacio pequeno">Este día no escribiste en tu diario.</p>`;
-  cont.innerHTML = emociones + notas;
+  const gratitud = dia.gratitud?.length
+    ? `<h3>Cosas buenas de ese día</h3><ul class="lista-gratitud">${dia.gratitud.map(g => `<li>${escaparHTML(g)}</li>`).join("")}</ul>`
+    : "";
+  cont.innerHTML = emociones + gratitud + notas;
   cont.style.animation = "none"; cont.offsetHeight; cont.style.animation = "";
 }
 
@@ -274,10 +288,57 @@ formCambio.addEventListener("submit", async e => {
   } catch (err) { ContrasenaSegura.mostrarErrores(error, err.message, err.detalles); }
 });
 
+// ---------- Racha y medallas ----------
+async function cargarRachaPerfil() {
+  const r = await api("/api/emociones/racha");
+  $("#rachaActual").textContent = r.actual;
+  $("#rachaTitulo").textContent = r.actual ? (r.hoy ? "Hoy ya te registraste" : "Registra hoy para no perder tu racha") : "Empieza tu racha hoy";
+  $("#rachaSub").textContent = r.siguiente
+    ? `Te faltan ${r.siguiente.dias - r.actual} ${r.siguiente.dias - r.actual === 1 ? "día" : "días"} para la medalla "${r.siguiente.nombre}". Tu mejor racha: ${r.mejor} ${r.mejor === 1 ? "día" : "días"}.`
+    : `Ganaste todas las medallas. Tu mejor racha: ${r.mejor} días.`;
+  $("#medallas").innerHTML = r.medallas.map(m => `
+    <div class="medalla ${m.ganada ? "ganada" : ""}">
+      <div class="medalla-circulo"><span>${m.dias}</span></div>
+      <strong>${m.nombre}</strong>
+      <small>${m.ganada ? m.descripcion : `Se gana con ${m.dias} días seguidos`}</small>
+    </div>`).join("");
+}
+
+// ---------- Recordatorio diario ----------
+async function cargarRecordatorio(p) {
+  const f = $("#formRecordatorio");
+  const nav = RecordatorioNavegador.estado();
+  f.correo.checked = p.recordatorio.activo;
+  f.hora.value = p.recordatorio.hora || nav.hora || "20:00";
+  f.navegador.checked = !!nav.activo && "Notification" in window && Notification.permission === "granted";
+}
+$("#formRecordatorio").addEventListener("submit", async e => {
+  e.preventDefault();
+  const f = e.target;
+  try {
+    await api("/api/perfil/recordatorio", { method: "PUT", body: JSON.stringify({ activo: f.correo.checked, hora: f.hora.value }) });
+    if (f.navegador.checked) await RecordatorioNavegador.activar(f.hora.value);
+    else RecordatorioNavegador.desactivar();
+    const algo = f.correo.checked || f.navegador.checked;
+    toast(algo ? `Te recordaremos a las ${f.hora.value}` : "Recordatorio desactivado");
+  } catch (err) {
+    f.navegador.checked = false;
+    toast(err.message);
+  }
+});
+
+// ---------- Exportar a PDF ----------
+$("#exportarPdf").addEventListener("click", () => {
+  const mes = `${mesActual.getFullYear()}-${pad(mesActual.getMonth() + 1)}`;
+  location.href = `/api/emociones/exportar/pdf?mes=${mes}`;
+  toast("Preparando tu PDF…");
+});
+
 // ---------- Arranque ----------
 (async () => {
   try {
     EMOCIONES = await api("/api/emociones/catalogo");
-    await Promise.all([cargarPerfil(), cargarGrafica(30), cargarMes()]);
+    ETIQUETAS = await api("/api/entradas/etiquetas");
+    await Promise.all([cargarPerfil(), cargarGrafica(30), cargarMes(), cargarRachaPerfil()]);
   } catch (e) { toast(e.message); }
 })();

@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <title>Confirma tu correo · Refugio Amigo</title>
+  {% include '_head.html' %}
+</head>
+<body class="pagina-auth">
+  <div class="tema-flotante">{% include '_boton_tema.html' %}</div>
+  <div class="blobs" aria-hidden="true">
+    <span class="blob b1"></span><span class="blob b2"></span>
+    <span class="blob b3"></span><span class="blob b4"></span>
+  </div>
+  <main class="auth-contenedor una-columna">
+    <div class="auth-tarjeta card-suave verificar-tarjeta">
+      <div class="sobre" aria-hidden="true">
+        <svg viewBox="0 0 120 90"><rect x="6" y="10" width="108" height="72" rx="14"/><path d="M12 18 L60 52 L108 18"/></svg>
+      </div>
+      {% if estado == 'pendiente' %}
+      <h2>Confirma tu correo</h2>
+      <p class="texto-suave">Te enviamos un enlace a <strong>{{ usuario.correo }}</strong>. Ábrelo para empezar a usar Refugio Amigo. Si no lo ves, revisa la carpeta de spam.</p>
+      <div class="exito oculto" id="mensajeReenvio" aria-live="polite"></div>
+      <div class="error" id="errorReenvio" aria-live="polite"></div>
+      <button class="btn btn-principal ancho" id="reenviar">Enviar el enlace otra vez</button>
+      <form method="post" action="{{ url_for('paginas.salir') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="enlace-boton centro">Usar otra cuenta</button>
+      </form>
+      {% else %}
+      <h2>Este enlace ya no funciona</h2>
+      <p class="texto-suave">Puede que haya vencido (dura 24 horas) o que ya lo hayas usado. Inicia sesión y te mandamos uno nuevo.</p>
+      <a class="btn btn-principal ancho" href="{{ url_for('paginas.login') }}">Ir a iniciar sesión</a>
+      {% endif %}
+    </div>
+  </main>
+  <script src="{{ url_for('static', filename='js/verificar.js') }}"></script>
+</body>
+</html>

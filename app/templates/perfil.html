@@ -5,11 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="csrf-token" content="{{ csrf_token() }}">
   <title>Mi perfil · Refugio Amigo</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+  {% include '_head.html' %}
 </head>
-<body>
+<body data-sesion="1">
   {% set pagina = 'perfil' %}
   {% include '_cabecera.html' %}
 
@@ -50,6 +48,18 @@
       <div class="stat card-suave"><strong id="statFrecuente">—</strong><span>emoción más frecuente</span></div>
     </section>
 
+    <!-- Racha y medallas -->
+    <section class="card-suave bloque" id="racha">
+      <div class="racha-cabecera">
+        <div class="racha-numero"><strong id="rachaActual">0</strong><span>días seguidos</span></div>
+        <div>
+          <h2 id="rachaTitulo">Tu racha</h2>
+          <p class="texto-suave" id="rachaSub">Registra cómo te sientes cada día para mantenerla.</p>
+        </div>
+      </div>
+      <div class="medallas" id="medallas"></div>
+    </section>
+
     <!-- Gráfica de ánimo -->
     <section class="card-suave bloque">
       <div class="bloque-cabecera">
@@ -73,6 +83,9 @@
     <!-- Calendario + detalle del día -->
     <section class="calendario-layout">
       <div class="card-suave bloque">
+        <div class="exportar-fila">
+          <button class="btn btn-suave" id="exportarPdf">Descargar este mes en PDF</button>
+        </div>
         <div class="bloque-cabecera">
           <button class="btn-icono" id="mesAnterior" aria-label="Mes anterior">‹</button>
           <h2 id="tituloMes">Mes</h2>
@@ -90,6 +103,36 @@
         <div id="contenidoDia"></div>
       </div>
     </section>
+    <!-- Recordatorio diario -->
+    <section class="card-suave bloque">
+      <h2>Recordatorio diario</h2>
+      <p class="texto-suave">Te preguntamos "¿Cómo te sientes hoy?" a la hora que elijas, solo si ese día todavía no registras tu emoción.</p>
+      <form id="formRecordatorio" class="recordatorio-form">
+        <label class="interruptor">
+          <input type="checkbox" name="correo">
+          <span class="interruptor-pista"></span>
+          <span>Por correo</span>
+        </label>
+        <label class="interruptor">
+          <input type="checkbox" name="navegador">
+          <span class="interruptor-pista"></span>
+          <span>Notificación en este dispositivo</span>
+        </label>
+        <label class="hora-campo">A las <input type="time" name="hora" value="20:00" required></label>
+        <button type="submit" class="btn btn-principal">Guardar recordatorio</button>
+      </form>
+      <p class="nota-grafica">La notificación aparece cuando la página o la app instalada están abiertas. El correo llega aunque no la tengas abierta.</p>
+    </section>
+
+    <!-- Instalar app -->
+    <section class="card-suave bloque instalar-bloque oculto" id="bloqueInstalar" data-instalar-bloque>
+      <div>
+        <h2>Instala Refugio Amigo</h2>
+        <p class="texto-suave">Tenla como app en tu celular o computadora. Sin internet podrás respirar con el globo y escuchar sonidos relajantes.</p>
+      </div>
+      <button class="btn btn-principal" data-instalar>Instalar app</button>
+    </section>
+
     <!-- Seguridad de la cuenta -->
     <section class="card-suave bloque">
       <div class="bloque-cabecera">
@@ -126,6 +169,7 @@
   <script src="{{ url_for('static', filename='vendor/chart.umd.js') }}"></script>
   <script src="{{ url_for('static', filename='js/comun.js') }}"></script>
   <script src="{{ url_for('static', filename='js/password.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/pwa.js') }}"></script>
   <script src="{{ url_for('static', filename='js/perfil.js') }}"></script>
 </body>
 </html>

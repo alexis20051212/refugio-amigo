@@ -1,11 +1,12 @@
 """API de emociones e historial."""
 from datetime import date
 
-from flask import Blueprint, jsonify, request, session
+from flask import Blueprint, jsonify, request, send_file, session
 
 from ..datos.emociones import EMOCIONES
-from ..seguridad import limitar, login_requerido
+from ..seguridad import limitar, login_requerido, usuario_actual
 from ..servicios import emociones_service as servicio
+from ..servicios.pdf_service import generar_pdf_mes
 
 bp = Blueprint("emociones", __name__, url_prefix="/api")
 
@@ -48,3 +49,19 @@ def tendencia():
 def historial():
     mes = request.args.get("mes") or date.today().strftime("%Y-%m")
     return jsonify(servicio.historial_mes(session["uid"], mes))
+
+
+@bp.get("/emociones/racha")
+@login_requerido
+def racha():
+    return jsonify(servicio.racha(session["uid"]))
+
+
+@bp.get("/emociones/exportar/pdf")
+@login_requerido
+@limitar(10, 60)
+def exportar_pdf():
+    mes = request.args.get("mes") or date.today().strftime("%Y-%m")
+    pdf = generar_pdf_mes(usuario_actual(), mes)
+    return send_file(pdf, mimetype="application/pdf", as_attachment=True,
+                     download_name=f"refugio-amigo-{mes}.pdf")

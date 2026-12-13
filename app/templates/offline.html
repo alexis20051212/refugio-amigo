@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sin conexión · Refugio Amigo</title>
+  {% include '_head.html' %}
+</head>
+<body>
+  {% from '_globo.html' import globo %}
+  <div class="blobs" aria-hidden="true">
+    <span class="blob b1"></span><span class="blob b2"></span>
+    <span class="blob b3"></span><span class="blob b4"></span>
+  </div>
+  <header class="topbar">
+    <span class="logo"><span class="logo-punto"></span>Refugio Amigo</span>
+    <div class="topbar-acciones">{% include '_boton_tema.html' %}</div>
+  </header>
+
+  <main class="perfil-main">
+    <section class="card-suave bloque offline-aviso">
+      <h1 class="titulo">Estás sin conexión</h1>
+      <p class="texto-suave">Tu diario y tu historial necesitan internet, pero puedes respirar con el globo y escuchar sonidos relajantes. Todo esto funciona sin conexión.</p>
+      <button class="btn btn-principal" id="reintentar">Reintentar</button>
+    </section>
+
+    <section class="card-suave bloque">
+      <h2>Respira con el globo</h2>
+      <p class="texto-suave">Inhala mientras se infla, sostén y exhala mientras se desinfla.</p>
+      <div class="respira-zona">{{ globo('globoOffline', 'textoGloboOffline', 'Toca el globo para empezar') }}</div>
+    </section>
+
+    <section class="card-suave bloque">
+      <h2>Sonidos para relajarte</h2>
+      <div class="audios-grid">
+        <div class="audio-card" data-sonido="lluvia" style="--c:#A8C8E8"><span class="icono-suave"></span><h3>Lluvia suave</h3><input type="range" min="0" max="100" value="60" class="vol" aria-label="Volumen lluvia"><button class="btn-play" aria-label="Reproducir">▶</button></div>
+        <div class="audio-card" data-sonido="olas" style="--c:#9ED8D0"><span class="icono-suave"></span><h3>Olas del mar</h3><input type="range" min="0" max="100" value="60" class="vol" aria-label="Volumen olas"><button class="btn-play" aria-label="Reproducir">▶</button></div>
+        <div class="audio-card" data-sonido="cuenco" style="--c:#E3C7E8"><span class="icono-suave"></span><h3>Cuenco tibetano</h3><input type="range" min="0" max="100" value="50" class="vol" aria-label="Volumen cuenco"><button class="btn-play" aria-label="Reproducir">▶</button></div>
+        <div class="audio-card" data-sonido="pads" style="--c:#F2C4C4"><span class="icono-suave"></span><h3>Melodía flotante</h3><input type="range" min="0" max="100" value="45" class="vol" aria-label="Volumen melodía"><button class="btn-play" aria-label="Reproducir">▶</button></div>
+      </div>
+      <div class="temporizador card-suave">
+        <span>Apagar en:</span>
+        <button class="chip" data-min="5">5 min</button>
+        <button class="chip" data-min="15">15 min</button>
+        <span id="tiempoRestante" class="tiempo"></span>
+        <button class="btn btn-suave" id="pararTodo">Detener todo</button>
+      </div>
+    </section>
+
+    <section class="card-suave bloque">
+      <h2>Técnica 5-4-3-2-1</h2>
+      <p>Si te sientes con mucha ansiedad, nombra en voz baja:</p>
+      <ol class="lista-tecnica">
+        <li>5 cosas que puedes ver</li>
+        <li>4 cosas que puedes tocar</li>
+        <li>3 sonidos que escuchas</li>
+        <li>2 olores que percibes</li>
+        <li>1 sabor que notas</li>
+      </ol>
+      <p class="texto-suave">Si sientes que no puedes más, llama a la Línea de la Vida: <strong>800 911 2000</strong> (México, gratis, 24 horas). La llamada no necesita internet.</p>
+    </section>
+  </main>
+  <div class="toast" id="toast"></div>
+  <script src="{{ url_for('static', filename='js/comun.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/audio.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/offline.js') }}"></script>
+</body>
+</html>

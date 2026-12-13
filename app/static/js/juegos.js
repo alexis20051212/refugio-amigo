@@ -149,3 +149,135 @@ function voltear(carta) {
 }
 document.getElementById("reiniciarMemo").addEventListener("click", iniciarMemorama);
 iniciarMemorama();
+
+// ===== 5. Jardín emocional =====
+const SVG_NS = "http://www.w3.org/2000/svg";
+let ultimaRacha = null;
+
+function etapaJardin(n) {
+  if (n === 0) return ["Semilla", "Registra cómo te sientes hoy para plantarla."];
+  if (n < 3) return ["Brote", `${3 - n === 1 ? "Falta 1 día" : `Faltan ${3 - n} días`} para tu primera flor.`];
+  const faltan = m => `${m === 1 ? "Falta 1 día" : `Faltan ${m} días`}`;
+  if (n < 7) return ["Plántula con flor", `${faltan(7 - n)} para que sea una planta grande.`];
+  if (n < 14) return ["Planta", `${faltan(14 - n)} para que lleguen las mariposas.`];
+  if (n < 30) return ["Planta floreciente", `${faltan(30 - n)} para que salga el sol en tu jardín.`];
+  return ["Jardín en plenitud", "Tu constancia hizo crecer algo hermoso."];
+}
+
+function dibujarJardin(r) {
+  const svg = document.getElementById("jardin");
+  if (!svg) return;
+  const n = r.total_dias;
+  const colores = (r.recientes.length ? r.recientes : ["tranquilo"]).map(e => EMOCIONES[e]?.color || "#C9B8E8");
+  const alto = n === 0 ? 0 : Math.min(40 + n * 9, 175);
+  const base = 238;
+  const tope = base - alto;
+  let html = "";
+
+  if (n >= 30) html += `<g class="sol"><circle cx="250" cy="50" r="22"/>${[0, 45, 90, 135, 180, 225, 270, 315].map(a => `<line x1="250" y1="50" x2="${250 + Math.cos(a * Math.PI / 180) * 36}" y2="${50 + Math.sin(a * Math.PI / 180) * 36}"/>`).join("")}</g>`;
+
+  if (n === 0) {
+    html += `<ellipse class="semilla" cx="150" cy="232" rx="9" ry="6"/>`;
+  } else {
+    html += `<path class="tallo" d="M150 ${base} C ${150 - 12} ${base - alto * 0.4}, ${150 + 14} ${base - alto * 0.7}, 150 ${tope}" pathLength="1"/>`;
+    const hojas = Math.min(n, 12);
+    for (let i = 0; i < hojas; i++) {
+      const y = base - 18 - (i * (alto - 30)) / Math.max(hojas, 1);
+      const lado = i % 2 === 0 ? -1 : 1;
+      html += `<g class="hoja" style="--i:${i}" transform="translate(150 ${y.toFixed(1)}) scale(${lado} 1)">
+        <path d="M0 0 C 10 -14, 30 -14, 38 -4 C 28 4, 12 6, 0 0 Z"/><path class="vena" d="M2 -1 C 14 -6, 24 -6, 34 -4"/></g>`;
+    }
+    const flores = n >= 3 ? Math.min(1 + Math.floor((n - 3) / 3), 6) : 0;
+    const posiciones = [[150, tope], [118, tope + 34], [182, tope + 30], [104, tope + 72], [196, tope + 66], [150, tope + 50]];
+    for (let i = 0; i < flores; i++) {
+      const [x, y] = posiciones[i];
+      const c = colores[i % colores.length];
+      if (i > 0) html += `<path class="rama" d="M150 ${y + 14} Q ${(150 + x) / 2} ${y + 10}, ${x} ${y}"/>`;
+      html += `<g class="flor" style="--i:${i}" transform="translate(${x} ${y})">
+        ${[0, 72, 144, 216, 288].map(a => `<ellipse rx="7" ry="12" fill="${c}" transform="rotate(${a}) translate(0 -10)"/>`).join("")}
+        <circle r="6" class="centro-flor"/></g>`;
+    }
+    if (n >= 14) html += `<g class="mariposa" transform="translate(70 90)"><ellipse rx="10" ry="7" cx="-8" fill="${colores[0]}"/><ellipse rx="10" ry="7" cx="8" fill="${colores[1 % colores.length]}"/><rect x="-1.5" y="-8" width="3" height="16" rx="1.5"/></g>`;
+  }
+  html += `<ellipse class="tierra" cx="150" cy="${base + 2}" rx="56" ry="9"/>
+    <path class="maceta" d="M92 ${base} L208 ${base} L196 290 L104 290 Z"/>
+    <rect class="maceta-borde" x="86" y="${base - 4}" width="128" height="14" rx="7"/>`;
+  svg.innerHTML = html;
+
+  const [etapa, siguiente] = etapaJardin(n);
+  document.getElementById("jardinTexto").innerHTML =
+    `<strong>${etapa}</strong> · ${n} ${n === 1 ? "día" : "días"} cuidándote en total.<br><span>${siguiente}</span>`;
+}
+
+window.addEventListener("racha", e => { ultimaRacha = e.detail; dibujarJardin(e.detail); });
+document.querySelector('.tab[data-juego="jardin"]')?.addEventListener("click", () => {
+  if (ultimaRacha) dibujarJardin(ultimaRacha);   // vuelve a animar el crecimiento
+});
+
+// ===== 6. Rueda de emociones =====
+const FAMILIAS = [
+  { familia: "Feliz", color: "#F6C85F", emociones: [
+    { n: "Orgulloso", d: "Satisfacción por algo que lograste o por quien eres.", e: "Terminaste un proyecto difícil.", c: "Celébralo y anota qué hiciste bien." },
+    { n: "Agradecido", d: "Reconocer algo bueno que recibiste.", e: "Un amigo te ayudó sin que se lo pidieras.", c: "Díselo: dar las gracias multiplica el efecto." },
+    { n: "Esperanzado", d: "Confianza en que algo bueno puede pasar.", e: "Esperas una respuesta de una empresa.", c: "Haz un paso pequeño que te acerque a eso." } ] },
+  { familia: "Tranquilo", color: "#86C9A9", emociones: [
+    { n: "Aliviado", d: "Se va una tensión o preocupación.", e: "Pasaste el examen que te preocupaba.", c: "Respira hondo y nota cómo se afloja tu cuerpo." },
+    { n: "Satisfecho", d: "Sentir que lo que tienes o hiciste es suficiente.", e: "Una tarde tranquila después de cumplir pendientes.", c: "Disfrútalo sin buscar lo siguiente de inmediato." },
+    { n: "En paz", d: "Calma profunda, sin conflicto por dentro.", e: "Caminar sin prisa al atardecer.", c: "Recuerda qué te trajo aquí para volver después." } ] },
+  { familia: "Amor", color: "#F2A7BF", emociones: [
+    { n: "Cariñoso", d: "Ganas de cuidar y mostrar afecto.", e: "Quieres abrazar a alguien de tu familia.", c: "Exprésalo con palabras o un detalle." },
+    { n: "Admirado", d: "Valorar mucho las cualidades de alguien.", e: "Ves cómo alguien enfrenta un reto con valentía.", c: "Díselo: a todos nos gusta saber que inspiramos." },
+    { n: "Conectado", d: "Sentirte parte de algo o cercano a alguien.", e: "Una plática larga con tu mejor amigo.", c: "Cuida esos espacios: te recargan." } ] },
+  { familia: "Triste", color: "#7FA7D9", emociones: [
+    { n: "Nostálgico", d: "Extrañar algo del pasado, con cariño y algo de tristeza.", e: "Ver fotos de cuando eras niño.", c: "Agradece lo vivido y piensa qué de eso puedes traer al presente." },
+    { n: "Solo", d: "Sentir que nadie te acompaña o entiende.", e: "Todos tienen planes y tú no.", c: "Manda un mensaje a alguien de confianza, aunque sea corto." },
+    { n: "Decepcionado", d: "Algo no salió como esperabas.", e: "No te escogieron para el equipo.", c: "Valida lo que sientes y separa el resultado de tu valor." } ] },
+  { familia: "Asustado", color: "#A496CC", emociones: [
+    { n: "Inseguro", d: "Dudar de ti o de lo que puedes hacer.", e: "Antes de hablar en público.", c: "Recuerda una vez en que sí pudiste." },
+    { n: "Preocupado", d: "Pensar mucho en algo que podría salir mal.", e: "No sabes si te alcanzará el tiempo.", c: "Escribe qué depende de ti y empieza por eso." },
+    { n: "Abrumado", d: "Sentir que todo es demasiado al mismo tiempo.", e: "Tienes muchas tareas para el mismo día.", c: "Haz una lista y elige solo una cosa para empezar." } ] },
+  { familia: "Enojado", color: "#EA8380", emociones: [
+    { n: "Frustrado", d: "Molestia porque algo no sale aunque lo intentas.", e: "El código sigue con errores después de horas.", c: "Toma una pausa de 10 minutos y vuelve con ojos frescos." },
+    { n: "Celoso", d: "Miedo a perder algo o a alguien importante.", e: "Tu amigo pasa más tiempo con otra persona.", c: "Habla de lo que necesitas, sin acusar." },
+    { n: "Irritado", d: "Enojo pequeño que aparece con facilidad.", e: "Todo te molesta cuando dormiste mal.", c: "Revisa si tienes hambre, sueño o cansancio." } ] },
+];
+const SEGMENTOS = FAMILIAS.flatMap(f => f.emociones.map(e => ({ ...e, familia: f.familia, color: f.color })));
+let giroActual = 0, girando = false;
+
+function dibujarRueda() {
+  const svg = document.getElementById("rueda");
+  const total = SEGMENTOS.length, ang = 360 / total, R = 150;
+  const punto = (a, r) => [Math.cos((a - 90) * Math.PI / 180) * r, Math.sin((a - 90) * Math.PI / 180) * r];
+  svg.innerHTML = SEGMENTOS.map((s, i) => {
+    const [x1, y1] = punto(i * ang, R), [x2, y2] = punto((i + 1) * ang, R);
+    const medio = i * ang + ang / 2;
+    const voltear = medio > 180 ? " rotate(180)" : "";
+    const tono = i % 3 === 1 ? .75 : i % 3 === 2 ? .55 : .95;
+    return `<g class="segmento">
+      <path d="M0 0 L${x1.toFixed(2)} ${y1.toFixed(2)} A${R} ${R} 0 0 1 ${x2.toFixed(2)} ${y2.toFixed(2)} Z" fill="${s.color}" fill-opacity="${tono}"/>
+      <text transform="rotate(${medio - 90}) translate(92 0)${voltear}" text-anchor="middle" dominant-baseline="middle">${s.n}</text></g>`;
+  }).join("") + `<circle r="34" class="rueda-centro"/>`;
+}
+
+document.getElementById("girarRueda")?.addEventListener("click", () => {
+  if (girando) return;
+  girando = true;
+  const svg = document.getElementById("rueda");
+  const i = Math.floor(Math.random() * SEGMENTOS.length);
+  const centro = i * (360 / SEGMENTOS.length) + 180 / SEGMENTOS.length;
+  const destino = (360 - centro) % 360;
+  giroActual += 360 * 5 + ((destino - (giroActual % 360)) + 360) % 360;
+  svg.style.transform = `rotate(${giroActual}deg)`;
+  document.getElementById("ruedaResultado").classList.add("oculto");
+  setTimeout(() => {
+    const s = SEGMENTOS[i];
+    const caja = document.getElementById("ruedaResultado");
+    caja.style.setProperty("--c", s.color);
+    caja.innerHTML = `<p class="rueda-familia">Familia: ${s.familia}</p><h3>${s.n}</h3>
+      <p>${s.d}</p><p><strong>Por ejemplo:</strong> ${s.e}</p><p><strong>Qué hacer:</strong> ${s.c}</p>
+      <p class="texto-suave">¿Te has sentido así esta semana?</p>`;
+    caja.classList.remove("oculto");
+    girando = false;
+  }, 4200);
+});
+if (document.getElementById("rueda")) dibujarRueda();

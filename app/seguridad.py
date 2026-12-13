@@ -13,7 +13,7 @@ from collections import defaultdict, deque
 from functools import wraps
 from threading import Lock
 
-from flask import abort, g, jsonify, redirect, request, session, url_for
+from flask import abort, current_app, g, jsonify, redirect, request, session, url_for
 
 from .repositorios import UsuarioRepositorio
 
@@ -46,13 +46,42 @@ def usuario_actual():
     return g.usuario
 
 
-def login_requerido(f):
+def es_admin(u):
+    return bool(u) and u["correo"].lower() in current_app.config["ADMIN_CORREOS"]
+
+
+def sesion_requerida(f):
+    """Solo pide haber iniciado sesión (aunque el correo no esté verificado)."""
     @wraps(f)
     def envoltura(*args, **kwargs):
         if not usuario_actual():
             if request.path.startswith("/api/"):
                 return jsonify({"error": "Tu sesión terminó. Inicia sesión de nuevo."}), 401
             return redirect(url_for("paginas.login"))
+        return f(*args, **kwargs)
+    return envoltura
+
+
+def login_requerido(f):
+    """Sesión iniciada y correo verificado."""
+    @wraps(f)
+    @sesion_requerida
+    def envoltura(*args, **kwargs):
+        if not usuario_actual()["verificado"]:
+            if request.path.startswith("/api/"):
+                return jsonify({"error": "Primero confirma tu correo.", "verificar": True}), 403
+            return redirect(url_for("paginas.verificar_pendiente"))
+        return f(*args, **kwargs)
+    return envoltura
+
+
+def admin_requerido(f):
+    """Solo para los correos de ADMIN_CORREOS. A los demás se les responde 404 para no revelar la ruta."""
+    @wraps(f)
+    @login_requerido
+    def envoltura(*args, **kwargs):
+        if not es_admin(usuario_actual()):
+            abort(404)
         return f(*args, **kwargs)
     return envoltura
 
@@ -130,6 +159,8 @@ CSP = "; ".join([
     "media-src 'self' blob: https://cdn.freesound.org https://freesound.org https://cdn.pixabay.com",
     "frame-src https://www.youtube-nocookie.com",
     "connect-src 'self'",
+    "manifest-src 'self'",
+    "worker-src 'self'",
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",
