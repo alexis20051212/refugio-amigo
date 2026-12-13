@@ -1,7 +1,7 @@
 """API de cuentas: registro, inicio de sesión, recuperación y cambio de contraseña."""
 from flask import Blueprint, jsonify, request, session
 
-from ..seguridad import iniciar_sesion, limitar, login_requerido, sesion_requerida, usuario_actual
+from ..seguridad import iniciar_sesion, limitar, login_requerido, sesion_requerida, token_csrf, usuario_actual
 from ..servicios import auth_service
 from ..servicios.politica_password import validar_password
 
@@ -73,3 +73,10 @@ def reenviar_verificacion():
     if not u["verificado"]:
         auth_service.enviar_verificacion(u)
     return jsonify({"ok": True, "mensaje": "Te enviamos un nuevo enlace. Revisa tu correo (y la carpeta de spam)."})
+
+
+@bp.get("/csrf")
+def csrf():
+    """Token CSRF fresco para enviar lo que se guardó sin conexión.
+    Otros sitios no pueden leer esta respuesta (el navegador bloquea lecturas entre sitios)."""
+    return jsonify({"csrf": token_csrf()})

@@ -8,6 +8,7 @@ from flask import Blueprint, jsonify, request, session
 from ..repositorios import GratitudRepositorio
 from ..seguridad import limitar, login_requerido
 from ..servicios.auth_service import ErrorServicio
+from ..servicios.emociones_service import fecha_sin_conexion
 
 bp = Blueprint("gratitud", __name__, url_prefix="/api/gratitud")
 
@@ -44,10 +45,12 @@ def recuerdo():
 @login_requerido
 @limitar(30, 60)
 def guardar():
-    cosas = [(c or "").strip()[:200] for c in ((request.get_json(silent=True) or {}).get("cosas") or [])][:3]
+    d = request.get_json(silent=True) or {}
+    cosas = [(c or "").strip()[:200] for c in (d.get("cosas") or [])][:3]
     if not any(cosas):
         raise ErrorServicio("Escribe al menos una cosa buena")
-    GratitudRepositorio.guardar(session["uid"], date.today().isoformat(), cosas)
+    fecha = fecha_sin_conexion(d.get("fecha"))
+    GratitudRepositorio.guardar(session["uid"], fecha[:10] if fecha else date.today().isoformat(), cosas)
     return jsonify({"ok": True}), 201
 
 

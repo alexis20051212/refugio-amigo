@@ -1,0 +1,19 @@
+{
+  "appId": "com.alexis.refugioamigo",
+  "appName": "Refugio Amigo",
+  "webDir": "www",
+  "backgroundColor": "#FBF7F4",
+  "server": {
+    "androidScheme": "https",
+    "errorPath": "sin-conexion.html",
+    "allowNavigation": [
+      "*.trycloudflare.com",
+      "*.onrender.com",
+      "*.pythonanywhere.com"
+    ]
+  },
+  "android": {
+    "resolveServiceWorkerRequests": false,
+    "allowMixedContent": false
+  }
+}

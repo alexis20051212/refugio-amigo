@@ -1,3 +1,13 @@
+/* Fuentes guardadas en el proyecto: funcionan sin internet y no se consulta a Google */
+@font-face { font-family: "Nunito"; font-style: normal; font-display: swap; font-weight: 200 1000;
+  src: url("../fonts/nunito-latin-ext-wght-normal.woff2") format("woff2-variations"); unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+@font-face { font-family: "Nunito"; font-style: normal; font-display: swap; font-weight: 200 1000;
+  src: url("../fonts/nunito-latin-wght-normal.woff2") format("woff2-variations"); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: "Quicksand"; font-style: normal; font-display: swap; font-weight: 300 700;
+  src: url("../fonts/quicksand-latin-ext-wght-normal.woff2") format("woff2-variations"); unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+@font-face { font-family: "Quicksand"; font-style: normal; font-display: swap; font-weight: 300 700;
+  src: url("../fonts/quicksand-latin-wght-normal.woff2") format("woff2-variations"); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+
 /* ============ Refugio Amigo · estilo soft y relajante ============ */
 :root {
   --fondo: #FBF7F4;
@@ -473,13 +483,13 @@ footer { text-align: center; color: var(--texto-suave); padding: 40px 20px; }
 .auth-form { display: grid; gap: 14px; }
 .auth-form h2 { font-size: 1.4rem; }
 .auth-form label, .perfil-datos label { display: grid; gap: 6px; font-weight: 700; font-size: .92rem; }
-.auth-form input[type=email], .auth-form input[type=text], .auth-form input[type=password],
+.auth-form input[type=email], .auth-form input[type=text], .auth-form input[type=password], .auth-form input[type=url],
 .perfil-datos input, .perfil-datos textarea {
   width: 100%; border: 1px solid var(--borde); border-radius: 16px; padding: 12px 16px; font: inherit; font-weight: 400;
   color: var(--texto); background: var(--superficie); outline: none; transition: box-shadow .5s, border-color .5s;
 }
 .perfil-datos textarea { min-height: auto; background-image: none; resize: vertical; }
-.auth-form input:focus, .perfil-datos input:focus, .perfil-datos textarea:focus { border-color: var(--lavanda); box-shadow: 0 0 0 4px rgba(201,184,232,.35); }
+.auth-form input:focus, .auth-form input[type=url]:focus, .perfil-datos input:focus, .perfil-datos textarea:focus { border-color: var(--lavanda); box-shadow: 0 0 0 4px rgba(201,184,232,.35); }
 .campo-pass { position: relative; display: block; }
 .campo-pass input { padding-right: 82px !important; }
 .ver-pass {
@@ -745,6 +755,21 @@ html[data-tema="oscuro"] .maceta { fill: #A77B6D; } html[data-tema="oscuro"] .ma
 .stats-admin { grid-template-columns: repeat(4, 1fr); }
 .offline-aviso { display: grid; gap: 12px; justify-items: start; }
 .lista-tecnica { margin: 10px 0 12px 22px; display: grid; gap: 4px; }
+
+/* ---------- Aviso de sin conexión ---------- */
+.aviso-conexion {
+  position: fixed; left: 50%; bottom: 18px; translate: -50% 0; z-index: 250; max-width: min(560px, 92vw);
+  padding: 12px 20px 12px 40px; border-radius: 18px; font-size: .9rem; font-weight: 700; line-height: 1.4;
+  background: var(--superficie); color: var(--texto); box-shadow: var(--sombra); border: 1px solid var(--borde);
+  animation: aparecer .5s ease;
+}
+.aviso-conexion::before {
+  content: ""; position: absolute; left: 16px; top: 50%; translate: 0 -50%; width: 12px; height: 12px; border-radius: 50%;
+  background: var(--durazno); box-shadow: 0 0 0 4px color-mix(in srgb, var(--durazno) 35%, transparent);
+}
+.aviso-conexion.enviando::before { background: var(--menta); animation: latir 1.4s ease-in-out infinite; }
+.pendiente-chip { font-size: .72rem; font-weight: 800; padding: 2px 10px; border-radius: 999px; background: color-mix(in srgb, var(--durazno) 45%, var(--superficie)); color: var(--texto); }
+.toast { bottom: 84px; width: max-content; max-width: 90vw; border-radius: 20px; text-align: center; }
 
 /* ---------- Móvil ---------- */
 nav a, .nav-salir { white-space: nowrap; }

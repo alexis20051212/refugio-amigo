@@ -178,3 +178,39 @@ def test_migracion_conserva_datos(tmp_path):
     assert db.execute("SELECT verificado FROM usuarios").fetchone()[0] == 1     # cuentas viejas quedan verificadas
     assert db.execute("SELECT texto, etiquetas FROM entradas").fetchone() == ("nota vieja", "")
     db.close()
+
+
+# ---------------- Sin conexión ----------------
+def test_fecha_de_lo_escrito_sin_conexion():
+    from app.servicios.emociones_service import fecha_sin_conexion
+    hace_rato = (datetime.now() - timedelta(hours=3)).strftime("%Y-%m-%d %H:%M")
+    assert fecha_sin_conexion(hace_rato) == hace_rato
+    assert fecha_sin_conexion("2020-01-01 10:00") is None                      # muy vieja
+    futuro = (datetime.now() + timedelta(days=1)).strftime("%Y-%m-%d %H:%M")
+    assert fecha_sin_conexion(futuro) is None                                   # del futuro
+    assert fecha_sin_conexion("<script>") is None
+
+
+def test_sincronizar_conserva_la_fecha(cliente):
+    registrar(cliente)
+    ayer = (datetime.now() - timedelta(days=1)).strftime("%Y-%m-%d 21:15")
+    con_token(cliente, "post", "/api/entradas", json={"texto": "Escrito sin internet", "fecha": ayer})
+    con_token(cliente, "post", "/api/emociones", json={"emocion": "cansado", "fecha": ayer})
+    con_token(cliente, "post", "/api/gratitud", json={"cosas": ["Algo bueno"], "fecha": ayer})
+    assert cliente.get("/api/entradas").get_json()[0]["fecha"] == ayer
+    dias = cliente.get(f"/api/historial?mes={ayer[:7]}").get_json()
+    assert dias[ayer[:10]]["emociones"][0]["hora"] == "21:15"
+    assert dias[ayer[:10]]["gratitud"] == ["Algo bueno"]
+
+
+def test_token_csrf_fresco(cliente):
+    registrar(cliente)
+    t = cliente.get("/api/auth/csrf").get_json()["csrf"]
+    assert t == token_de_sesion(cliente)
+    assert cliente.post("/api/entradas", json={"texto": "x"}, headers={"X-CSRF-Token": t}).status_code == 201
+
+
+def test_service_worker_no_guarda_lo_que_no_debe(cliente):
+    sw = cliente.get("/sw.js").get_data(as_text=True)
+    assert "/api/emociones/exportar" in sw and "/api/auth/csrf" in sw
+    assert "refugio-estaticos-v2" in sw

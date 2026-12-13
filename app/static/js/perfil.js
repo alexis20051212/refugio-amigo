@@ -1,5 +1,5 @@
 // ============ Pantalla de perfil ============
-let EMOCIONES = {};
+var EMOCIONES = {};
 let ETIQUETAS = {};
 let grafica = null;
 let mesActual = new Date();      // mes que se ve en el calendario

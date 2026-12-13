@@ -1,5 +1,5 @@
 // ============ Página principal ============
-let EMOCIONES = {};
+var EMOCIONES = {};   // var: también la usa el modo sin conexión (window.EMOCIONES)
 
 // ---------- Resaltar la sección visible ----------
 const observador = new IntersectionObserver(entradas => {
@@ -199,7 +199,7 @@ $("#guardarDiario").addEventListener("click", async () => {
     });
     $("#textoDiario").value = "";
     $$("#etiquetasNota .etiqueta").forEach(b => b.setAttribute("aria-pressed", "false"));
-    toast("Guardado en tu diario");
+    toast(navigator.onLine ? "Guardado en tu diario" : "Guardado en este dispositivo. Se enviará al volver internet");
     cargarEntradas();
   } catch (e) { toast(e.message); }
 });
@@ -225,7 +225,13 @@ async function cargarEntradas() {
   try {
     const filtros = filtrosBusqueda();
     const buscando = [...filtros.keys()].length > 0;
-    const entradas = await api("/api/entradas" + (buscando ? "?" + filtros : ""));
+    let entradas = await api("/api/entradas" + (buscando ? "?" + filtros : ""));
+    if (!buscando) {
+      // Notas escritas sin internet que todavía no se envían
+      const pendientes = (await Pendientes.lista("/api/entradas")).reverse()
+        .map(p => ({ ...p.cuerpo, id: null, etiquetas: p.cuerpo.etiquetas || [], pendiente: true }));
+      entradas = [...pendientes, ...entradas];
+    }
     const lista = $("#listaEntradas");
     $("#infoBusqueda").textContent = buscando ? `${entradas.length} ${entradas.length === 1 ? "nota encontrada" : "notas encontradas"}` : "";
     if (!entradas.length) {
@@ -238,7 +244,7 @@ async function cargarEntradas() {
       const c = EMOCIONES[e.emocion];
       return `<article class="entrada" style="--c:${c ? c.color : "var(--lavanda)"}">
         <div class="entrada-cabecera"><span>${c ? c.emoji + " " + c.nombre + " · " : ""}${e.fecha}</span>
-        <button class="borrar" data-id="${e.id}" title="Borrar" aria-label="Borrar nota">✕</button></div>
+        ${e.pendiente ? `<span class="pendiente-chip">Sin enviar</span>` : `<button class="borrar" data-id="${e.id}" title="Borrar" aria-label="Borrar nota">✕</button>`}</div>
         <p>${resaltar(e.texto, filtros.get("q"))}</p>
         ${e.etiquetas?.length ? `<div class="etiquetas-nota">${e.etiquetas.map(t => `<span class="etiqueta mini">${escaparHTML(ETIQUETAS[t] || t)}</span>`).join("")}</div>` : ""}
         </article>`;
@@ -340,6 +346,7 @@ $("#cerrarModal").addEventListener("click", () => {
   cargarGratitud();
   cargarRacha();
   preguntarComoEstas();
+  window.addEventListener("pendientes-enviados", () => { cargarEntradas(); cargarResumen(); cargarRacha(); cargarGratitud(); });
   if (new URLSearchParams(location.search).get("verificado")) {
     toast("Correo confirmado. Bienvenido a Refugio Amigo");
     history.replaceState(null, "", "/");

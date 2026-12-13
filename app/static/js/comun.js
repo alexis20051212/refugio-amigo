@@ -17,15 +17,32 @@ function escaparHTML(txt) {
 }
 
 // Token CSRF: el servidor rechaza cualquier POST/PUT/DELETE que no lo traiga
-const CSRF = document.querySelector('meta[name="csrf-token"]')?.content || "";
+window.CSRF = document.querySelector('meta[name="csrf-token"]')?.content || "";
 
-async function api(url, opciones = {}) {
+async function api(url, opciones = {}, reintento = true) {
   const esForm = opciones.body instanceof FormData;
-  const headers = { "X-CSRF-Token": CSRF };
+  const headers = { "X-CSRF-Token": window.CSRF };
   if (!esForm) headers["Content-Type"] = "application/json";
-  const r = await fetch(url, { ...opciones, headers, credentials: "same-origin" });
+  let r;
+  try {
+    r = await fetch(url, { ...opciones, headers, credentials: "same-origin" });
+  } catch {
+    // Sin internet: el diario, las emociones y la gratitud se guardan para enviarlos después
+    if (typeof Pendientes !== "undefined" && Pendientes.sePuedeGuardar(url, opciones)) {
+      return Pendientes.guardar(url, opciones);
+    }
+    throw new Error("Sin conexión. Esto necesita internet.");
+  }
   if (r.status === 401) { location.href = "/login"; throw new Error("Inicia sesión"); }
   const datos = await r.json().catch(() => ({}));
+  // La página pudo quedar abierta mucho tiempo o venir de la caché: renovamos el token y reintentamos una vez
+  if (r.status === 403 && reintento && !datos.verificar) {
+    try {
+      const t = await fetch("/api/auth/csrf", { credentials: "same-origin", cache: "no-store" }).then(x => x.json());
+      window.CSRF = t.csrf;
+      return api(url, opciones, false);
+    } catch { /* seguimos con el error original */ }
+  }
   if (!r.ok) throw Object.assign(new Error(datos.error || "Algo salió mal"), { detalles: datos.detalles || [] });
   return datos;
 }

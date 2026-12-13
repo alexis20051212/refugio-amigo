@@ -55,7 +55,18 @@ Para correr las pruebas automáticas: `python -m pytest -v` (son 25 pruebas).
 - **Panel de administrador** (`/admin`):
   - Solo con estadísticas **anónimas**: usuarios, actividad, emociones que predominan, ánimo promedio y horas de registro.
   - Nunca muestra notas ni datos de una persona.
-- **38 pruebas automáticas** (`python -m pytest -v`).
+- **42 pruebas automáticas** (`python -m pytest -v`).
+
+### Funciona sin internet
+- La página y la app instalable abren **sin conexión** con la última copia de tus datos.
+- Lo que escribes sin internet (notas, emociones y cosas buenas) se guarda en tu dispositivo. Aparece como **"Sin enviar"** y **se envía solo** cuando vuelve la conexión, **con la hora en que lo escribiste**.
+- Un aviso abajo te dice si estás sin conexión y cuántos cambios faltan por enviar.
+- Las fuentes vienen dentro del proyecto. Ya no se descargan de Google.
+- Al **cerrar sesión** se borra lo guardado en ese dispositivo. Si quedan cambios sin enviar, te pregunta antes.
+- Lo que necesita internet sí o sí: videos y sonidos de las APIs, cambiar la contraseña, la foto de perfil y exportar a PDF.
+
+### App nativa para Android
+Está en la carpeta [`app-android/`](app-android/README.md), hecha con Capacitor. GitHub compila el **APK automáticamente** y lo publica en **Releases**, para descargarlo directo en el celular.
 
 ### Configuración nueva en `.env`
 | Variable | Para qué |
@@ -95,7 +106,9 @@ refugio-amigo/
 │   │   └── proveedores_media.py    YouTube, Freesound, Pixabay
 │   ├── rutas/                  Blueprints: un archivo por módulo
 │   ├── templates/              HTML (Jinja)
-│   └── static/                 CSS, JS y Chart.js local
+│   └── static/                 CSS, JS, fuentes, íconos y Chart.js local
+├── app-android/                App nativa Android (Capacitor)
+├── .github/workflows/          Compila el APK en GitHub
 └── tests/                      Pruebas automáticas (seguridad y funciones)
 ```
 
@@ -110,7 +123,9 @@ refugio-amigo/
 | **Factory** | `crear_enviador()`, `crear_proveedores()` | Elegir qué clase usar según la configuración. |
 | **Decorator** | `@login_requerido`, `@limitar()` | Agregar seguridad a una ruta sin tocar su código. |
 | **Module (JS)** | `password.js`, `pwa.js` | Encapsular el medidor de contraseñas y el recordatorio del navegador. |
-| **Observer** | eventos `racha` y `tema-cambiado` | El jardín y las gráficas se actualizan solos cuando cambia la racha o el tema. |
+| **Observer** | eventos `racha`, `tema-cambiado` y `pendientes-enviados` | El jardín, las gráficas y el diario se actualizan solos. |
+| **Outbox (bandeja de salida)** | `sinconexion.js` | Guardar en IndexedDB lo escrito sin internet y enviarlo después. |
+| **Estrategias de caché** | `sw.js` | Internet primero para datos y páginas; caché primero para archivos estáticos. |
 
 ---
 
@@ -179,7 +194,10 @@ Sin SMTP configurado, el enlace aparece en la terminal, lo cual es útil para pr
 - **Panel de administrador:**
   - Solo para los correos de `ADMIN_CORREOS`. A los demás les responde "no existe" (404), para no revelar que la ruta existe.
   - Solo da conteos y promedios.
-- **App instalable:** el service worker solo guarda en caché archivos públicos. **Nunca** guarda datos de `/api` ni fotos.
+- **Sin conexión:**
+  - Las copias de páginas y datos se guardan solo en el dispositivo de cada quien, y se borran al cerrar sesión.
+  - Lo escrito sin internet se envía con un token CSRF nuevo.
+  - El servidor solo acepta fechas de los últimos 7 días y nunca del futuro.
 - **PDF:** el texto del usuario se escapa antes de ponerlo en el documento.
 - **Registro de eventos de seguridad:**
   - Se anotan los intentos fallidos, los bloqueos y las recuperaciones.

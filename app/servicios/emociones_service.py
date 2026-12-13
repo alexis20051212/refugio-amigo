@@ -6,14 +6,29 @@ from ..repositorios import EntradaRepositorio, GratitudRepositorio, RegistroRepo
 from .auth_service import ErrorServicio
 
 
-def registrar(uid, emocion, intensidad, nota=""):
+def fecha_sin_conexion(valor, dias_max=7):
+    """
+    Lo que se escribe sin internet llega después con la fecha en que se escribió.
+    Solo se acepta si es de los últimos 7 días y no del futuro; si no, se usa la hora actual.
+    """
+    try:
+        f = datetime.strptime((valor or "")[:16], "%Y-%m-%d %H:%M")
+    except ValueError:
+        return None
+    ahora = datetime.now()
+    if ahora - timedelta(days=dias_max) <= f <= ahora + timedelta(minutes=5):
+        return f.strftime("%Y-%m-%d %H:%M")
+    return None
+
+
+def registrar(uid, emocion, intensidad, nota="", fecha=None):
     if emocion not in EMOCIONES:
         raise ErrorServicio("Elige una emoción")
     try:
         intensidad = max(1, min(10, int(intensidad)))
     except (TypeError, ValueError):
         intensidad = 5
-    fecha = RegistroRepositorio.crear(uid, emocion, intensidad)
+    fecha = RegistroRepositorio.crear(uid, emocion, intensidad, fecha_sin_conexion(fecha))
     nota = (nota or "").strip()[:5000]
     if nota:  # si contó por qué se siente así, también va a su diario
         EntradaRepositorio.crear(uid, nota, emocion, fecha)

@@ -1,5 +1,5 @@
 // ============ Panel de administrador (solo estadísticas anónimas) ============
-let EMOCIONES = {};
+var EMOCIONES = {};
 const graficas = {};
 
 function colores() {

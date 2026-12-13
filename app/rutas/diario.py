@@ -7,6 +7,7 @@ from ..datos.emociones import EMOCIONES, ETIQUETAS
 from ..repositorios import EntradaRepositorio
 from ..seguridad import limitar, login_requerido
 from ..servicios.auth_service import ErrorServicio
+from ..servicios.emociones_service import fecha_sin_conexion
 
 bp = Blueprint("diario", __name__, url_prefix="/api/entradas")
 FECHA = re.compile(r"^\d{4}-\d{2}-\d{2}$")
@@ -55,7 +56,7 @@ def crear():
         raise ErrorServicio("Máximo 5000 caracteres")
     emocion = d.get("emocion") if d.get("emocion") in EMOCIONES else None
     etiquetas = ",".join(e for e in dict.fromkeys(d.get("etiquetas") or []) if e in ETIQUETAS)
-    nota = EntradaRepositorio.crear(session["uid"], texto, emocion, etiquetas=etiquetas)
+    nota = EntradaRepositorio.crear(session["uid"], texto, emocion, fecha_sin_conexion(d.get("fecha")), etiquetas)
     return jsonify(_fila(nota)), 201
 
 

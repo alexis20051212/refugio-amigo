@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#FBF7F4">
+  <title>Refugio Amigo</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/app.css">
+  <script src="js/tema.js"></script>
+  <script src="config.js"></script>
+</head>
+<body class="pagina-auth">
+  <div class="blobs" aria-hidden="true">
+    <span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span><span class="blob b4"></span>
+  </div>
+
+  <main class="auth-contenedor una-columna">
+    <!-- Pantalla de arranque: se muestra un momento antes de abrir tu Refugio -->
+    <section class="auth-tarjeta card-suave arranque oculto" id="arranque">
+      <img src="img/icono.png" alt="" class="icono-app">
+      <h1>Refugio Amigo</h1>
+      <p class="texto-suave">Abriendo tu refugio…</p>
+      <p class="servidor" id="servidorActual"></p>
+      <button class="enlace-boton centro" id="cambiar">Cambiar dirección</button>
+    </section>
+
+    <!-- Configuración: la dirección de tu página -->
+    <form class="auth-tarjeta card-suave auth-form oculto" id="formServidor" novalidate>
+      <img src="img/icono.png" alt="" class="icono-app">
+      <h2>Conecta tu Refugio</h2>
+      <p class="texto-suave">Escribe la dirección de tu página de Refugio Amigo. Por ejemplo, la que te da Cloudflare Tunnel al publicarla.</p>
+      <label>Dirección
+        <input type="url" name="url" placeholder="https://tu-refugio.trycloudflare.com" autocomplete="url" inputmode="url" required>
+      </label>
+      <div class="error" id="error" aria-live="polite"></div>
+      <button class="btn btn-principal ancho" type="submit">Conectar</button>
+      <p class="nota-grafica">La primera vez necesitas internet. Después la app abre aunque no tengas conexión y envía lo que escribas cuando vuelva.</p>
+    </form>
+  </main>
+  <script src="js/conectar.js"></script>
+</body>
+</html>

@@ -22,7 +22,7 @@ def catalogo():
 @limitar(60, 60)
 def registrar():
     d = request.get_json(silent=True) or {}
-    consejo = servicio.registrar(session["uid"], d.get("emocion"), d.get("intensidad", 5), d.get("nota"))
+    consejo = servicio.registrar(session["uid"], d.get("emocion"), d.get("intensidad", 5), d.get("nota"), d.get("fecha"))
     return jsonify({"ok": True, "consejo": consejo}), 201
 
 
