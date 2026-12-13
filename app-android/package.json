@@ -1,21 +1,26 @@
 {
   "name": "refugio-amigo-android",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
-  "description": "App Android de Refugio Amigo hecha con Capacitor",
+  "description": "App nativa de Refugio Amigo: funciona sola en el celular, sin servidor",
   "scripts": {
-    "preparar": "node scripts/preparar.mjs",
-    "iconos": "capacitor-assets generate --android",
-    "android": "npm run preparar && cap sync android && cap open android",
-    "apk": "npm run preparar && cap sync android && cd android && ./gradlew assembleDebug"
+    "build": "node scripts/build.mjs",
+    "android": "npm run build && cap sync android && cap open android",
+    "apk": "npm run build && cap sync android && cd android && ./gradlew assembleDebug"
   },
   "dependencies": {
     "@capacitor/android": "^9.2.0",
-    "@capacitor/core": "^9.2.0"
+    "@capacitor/app": "^9.0.2",
+    "@capacitor/core": "^9.2.0",
+    "@capacitor/filesystem": "^9.0.0",
+    "@capacitor/local-notifications": "^9.0.0",
+    "@capacitor/share": "^9.0.2",
+    "jspdf": "^4.2.1"
   },
   "devDependencies": {
     "@capacitor/assets": "^4.0.0",
-    "@capacitor/cli": "^9.2.0"
+    "@capacitor/cli": "^9.2.0",
+    "esbuild": "^0.28.2"
   },
   "engines": { "node": ">=24" }
 }

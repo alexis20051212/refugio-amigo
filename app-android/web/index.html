@@ -4,40 +4,423 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#FBF7F4">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://localhost capacitor: https:; media-src 'self' blob:; object-src 'none'">
   <title>Refugio Amigo</title>
   <link rel="stylesheet" href="css/styles.css">
   <link rel="stylesheet" href="css/app.css">
   <script src="js/tema.js"></script>
-  <script src="config.js"></script>
 </head>
-<body class="pagina-auth">
+<body class="app">
   <div class="blobs" aria-hidden="true">
     <span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span><span class="blob b4"></span>
   </div>
 
-  <main class="auth-contenedor una-columna">
-    <!-- Pantalla de arranque: se muestra un momento antes de abrir tu Refugio -->
-    <section class="auth-tarjeta card-suave arranque oculto" id="arranque">
-      <img src="img/icono.png" alt="" class="icono-app">
-      <h1>Refugio Amigo</h1>
-      <p class="texto-suave">Abriendo tu refugio…</p>
-      <p class="servidor" id="servidorActual"></p>
-      <button class="enlace-boton centro" id="cambiar">Cambiar dirección</button>
+  <header class="app-barra">
+    <span class="logo"><span class="logo-punto"></span>Refugio Amigo</span>
+    <button type="button" class="tema-btn" data-cambiar-tema aria-label="Cambiar tema">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <g class="icono-sol"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></g>
+        <path class="icono-luna" d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>
+      </svg>
+    </button>
+  </header>
+
+  <main class="app-main">
+    <!-- ======================= INICIO ======================= -->
+    <section class="pantalla" data-pantalla="inicio">
+      <div class="app-hero">
+        <div class="hero-burbuja chica" aria-hidden="true">
+          <div class="anillo a1"></div><div class="anillo a2"></div><div class="anillo a3"></div>
+          <svg class="cerebro" viewBox="0 0 200 170" aria-hidden="true">
+            <defs>
+              <linearGradient id="cerebroRelleno" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#F3E8FF"/><stop offset="45%" stop-color="#D9C6F2"/><stop offset="100%" stop-color="#F6C9DA"/>
+              </linearGradient>
+            </defs>
+            <path class="cerebro-forma" fill="url(#cerebroRelleno)" d="M100 30 C90 16 64 14 56 30 C38 26 24 42 30 58 C16 66 16 88 30 96 C24 112 36 128 54 126 C60 142 82 146 94 136 L100 132 L106 136 C118 146 140 142 146 126 C164 128 176 112 170 96 C184 88 184 66 170 58 C176 42 162 26 144 30 C136 14 110 16 100 30 Z"/>
+            <path class="cerebro-linea centro" d="M100 32 C95 50 105 70 100 90 C95 108 105 120 100 132"/>
+            <g class="cerebro-linea">
+              <path d="M56 30 C60 42 72 44 78 38"/><path d="M30 58 C44 58 50 66 48 76"/><path d="M30 96 C42 92 52 98 56 106"/>
+              <path d="M54 126 C58 114 70 110 78 116"/><path d="M70 64 C78 56 90 60 88 72"/><path d="M62 90 C70 80 82 84 84 96"/>
+              <path d="M144 30 C140 42 128 44 122 38"/><path d="M170 58 C156 58 150 66 152 76"/><path d="M170 96 C158 92 148 98 144 106"/>
+              <path d="M146 126 C142 114 130 110 122 116"/><path d="M130 64 C122 56 110 60 112 72"/><path d="M138 90 C130 80 118 84 116 96"/>
+            </g>
+          </svg>
+        </div>
+        <p class="saludo" id="saludo">Hola</p>
+        <button class="racha-badge oculto" id="rachaBadge" data-ir="perfil"></button>
+        <div class="frase-amiga card-suave">
+          <p id="fraseAmiga">Un amigo es alguien que conoce la canción de tu corazón.</p>
+          <button class="btn-icono" id="otraFrase" aria-label="Otra frase">↻</button>
+        </div>
+        <button class="btn btn-suave" id="respiraYa">Respirar 1 minuto</button>
+      </div>
+
+      <h2 class="titulo-app">¿Cómo te sientes ahora?</h2>
+      <div class="emociones-grid" id="emocionesGrid"></div>
+      <div class="intensidad card-suave">
+        <label for="intensidad">¿Qué tan fuerte es? <strong id="valorIntensidad">5</strong>/10</label>
+        <input type="range" id="intensidad" min="1" max="10" value="5">
+        <button class="btn btn-principal" id="guardarEmocion" disabled>Registrar</button>
+      </div>
+      <div class="respuesta-emocion card-suave oculto" id="respuestaEmocion"></div>
+      <div class="resumen card-suave">
+        <h3>Tu semana emocional</h3>
+        <div class="barras" id="barrasResumen"></div>
+      </div>
     </section>
 
-    <!-- Configuración: la dirección de tu página -->
-    <form class="auth-tarjeta card-suave auth-form oculto" id="formServidor" novalidate>
-      <img src="img/icono.png" alt="" class="icono-app">
-      <h2>Conecta tu Refugio</h2>
-      <p class="texto-suave">Escribe la dirección de tu página de Refugio Amigo. Por ejemplo, la que te da Cloudflare Tunnel al publicarla.</p>
-      <label>Dirección
-        <input type="url" name="url" placeholder="https://tu-refugio.trycloudflare.com" autocomplete="url" inputmode="url" required>
-      </label>
-      <div class="error" id="error" aria-live="polite"></div>
-      <button class="btn btn-principal ancho" type="submit">Conectar</button>
-      <p class="nota-grafica">La primera vez necesitas internet. Después la app abre aunque no tengas conexión y envía lo que escribas cuando vuelva.</p>
-    </form>
+    <!-- ======================= DIARIO ======================= -->
+    <section class="pantalla" data-pantalla="diario" hidden>
+      <div class="segmentado ancho-completo" role="tablist">
+        <button class="activo" data-sub="escribir">Diario</button>
+        <button data-sub="gratitud">Cosas buenas</button>
+      </div>
+
+      <div class="sub" data-sub-panel="escribir">
+        <div class="card-suave escribir">
+          <p class="sugerencia" id="sugerencia">¿Qué es lo que más ocupa tu mente hoy?</p>
+          <textarea id="textoDiario" placeholder="Hoy me siento..." maxlength="5000"></textarea>
+          <div class="etiquetas-elegir" id="etiquetasNota"></div>
+          <div class="diario-acciones">
+            <select id="emocionDiario"><option value="">¿Qué emoción acompaña esto?</option></select>
+            <button class="btn btn-suave" id="otraSugerencia">Otra idea</button>
+            <button class="btn btn-suave" id="soltar">Soltar</button>
+            <button class="btn btn-principal" id="guardarDiario">Guardar</button>
+          </div>
+        </div>
+        <form class="buscador card-suave" id="buscador" role="search">
+          <input type="search" name="q" placeholder="Buscar en mis notas" maxlength="100" aria-label="Buscar palabra">
+          <div class="buscador-filtros">
+            <select name="etiqueta" id="filtroEtiqueta" aria-label="Filtrar por etiqueta"><option value="">Todas las etiquetas</option></select>
+            <label>Desde<input type="date" name="desde"></label>
+            <label>Hasta<input type="date" name="hasta"></label>
+          </div>
+          <div class="buscador-acciones">
+            <span class="buscador-info" id="infoBusqueda"></span>
+            <button type="button" class="enlace-boton" id="limpiarBusqueda">Limpiar</button>
+            <button type="submit" class="btn btn-suave">Buscar</button>
+          </div>
+        </form>
+        <div class="entradas" id="listaEntradas"></div>
+      </div>
+
+      <div class="sub" data-sub-panel="gratitud" hidden>
+        <form class="card-suave gratitud-form" id="formGratitud">
+          <h3>3 cosas buenas de hoy</h3>
+          <label><span class="num-gratitud">1</span><input type="text" name="cosa" maxlength="200" placeholder="Hoy me alegró..."></label>
+          <label><span class="num-gratitud">2</span><input type="text" name="cosa" maxlength="200" placeholder="Agradezco..."></label>
+          <label><span class="num-gratitud">3</span><input type="text" name="cosa" maxlength="200" placeholder="Algo que salió bien..."></label>
+          <button type="submit" class="btn btn-principal">Guardar mis cosas buenas</button>
+        </form>
+        <div class="card-suave gratitud-recuerdo">
+          <h3>Para un día difícil</h3>
+          <blockquote id="recuerdoGratitud" class="recuerdo">Cuando guardes tus primeras cosas buenas, aparecerán aquí.</blockquote>
+          <button type="button" class="btn btn-suave" id="otroRecuerdo">Otro recuerdo</button>
+        </div>
+        <div class="gratitud-lista" id="listaGratitud"></div>
+      </div>
+    </section>
+
+    <!-- ======================= CALMA ======================= -->
+    <section class="pantalla" data-pantalla="calma" hidden>
+      <div class="card-suave bloque">
+        <h2>Sonidos para relajarte</h2>
+        <p class="texto-suave">Se generan en tu celular: funcionan sin internet. Puedes combinar varios.</p>
+        <div class="audios-grid">
+          <div class="audio-card" data-sonido="lluvia" style="--c:#A8C8E8"><span class="icono-suave"></span><h3>Lluvia</h3><input type="range" min="0" max="100" value="60" class="vol" aria-label="Volumen lluvia"><button class="btn-play" aria-label="Reproducir">▶</button></div>
+          <div class="audio-card" data-sonido="olas" style="--c:#9ED8D0"><span class="icono-suave"></span><h3>Olas</h3><input type="range" min="0" max="100" value="60" class="vol" aria-label="Volumen olas"><button class="btn-play" aria-label="Reproducir">▶</button></div>
+          <div class="audio-card" data-sonido="viento" style="--c:#C9D8B6"><span class="icono-suave"></span><h3>Viento</h3><input type="range" min="0" max="100" value="50" class="vol" aria-label="Volumen viento"><button class="btn-play" aria-label="Reproducir">▶</button></div>
+          <div class="audio-card" data-sonido="cuenco" style="--c:#E3C7E8"><span class="icono-suave"></span><h3>Cuenco</h3><input type="range" min="0" max="100" value="50" class="vol" aria-label="Volumen cuenco"><button class="btn-play" aria-label="Reproducir">▶</button></div>
+          <div class="audio-card" data-sonido="marron" style="--c:#E8D3B9"><span class="icono-suave"></span><h3>Ruido marrón</h3><input type="range" min="0" max="100" value="50" class="vol" aria-label="Volumen ruido marrón"><button class="btn-play" aria-label="Reproducir">▶</button></div>
+          <div class="audio-card" data-sonido="pads" style="--c:#F2C4C4"><span class="icono-suave"></span><h3>Melodía</h3><input type="range" min="0" max="100" value="45" class="vol" aria-label="Volumen melodía"><button class="btn-play" aria-label="Reproducir">▶</button></div>
+        </div>
+        <div class="temporizador card-suave">
+          <span>Apagar en:</span>
+          <button class="chip" data-min="5">5 min</button>
+          <button class="chip" data-min="15">15 min</button>
+          <button class="chip" data-min="30">30 min</button>
+          <span id="tiempoRestante" class="tiempo"></span>
+          <button class="btn btn-suave" id="pararTodo">Detener todo</button>
+        </div>
+      </div>
+
+      <div class="card-suave bloque">
+        <h2>Técnica 5-4-3-2-1</h2>
+        <p>Si sientes mucha ansiedad, nombra en voz baja:</p>
+        <ol class="lista-tecnica">
+          <li>5 cosas que puedes ver</li><li>4 cosas que puedes tocar</li><li>3 sonidos que escuchas</li>
+          <li>2 olores que percibes</li><li>1 sabor que notas</li>
+        </ol>
+      </div>
+
+      <div class="card-suave bloque">
+        <h2>Guía de emociones</h2>
+        <div class="guia-chips" id="guiaChips"></div>
+        <div class="guia-detalle" id="guiaDetalle"></div>
+      </div>
+
+      <div class="ayuda card-suave">
+        <h3>No tienes que pasarlo solo</h3>
+        <p>Hablar con alguien de confianza ayuda mucho. Si sientes que no puedes más, llama a la <strong>Línea de la Vida: 800 911 2000</strong> (México, gratis, 24 horas).</p>
+        <a class="btn btn-principal" href="tel:8009112000">Llamar ahora</a>
+      </div>
+    </section>
+
+    <!-- ======================= JUEGOS ======================= -->
+    <section class="pantalla" data-pantalla="juegos" hidden>
+      <div class="tabs tabs-juegos" role="tablist">
+        <button class="tab activo" data-juego="respira">Respira</button>
+        <button class="tab" data-juego="adivina">¿Qué emoción es?</button>
+        <button class="tab" data-juego="burbujas">Preocupaciones</button>
+        <button class="tab" data-juego="memorama">Memorama</button>
+        <button class="tab" data-juego="jardin">Jardín</button>
+        <button class="tab" data-juego="rueda">Rueda</button>
+      </div>
+
+      <div class="juego card-suave activo" id="juego-respira">
+        <p class="instruccion">Inhala mientras el globo se infla, sostén el aire y exhala mientras se desinfla.</p>
+        <div class="respira-zona">
+          <div class="globo" id="burbujaRespira" role="button" tabindex="0" aria-label="Globo de respiración">
+            <div class="globo-cuerpo">
+              <svg viewBox="0 0 120 140" aria-hidden="true">
+                <defs><radialGradient id="globoColor" cx="38%" cy="30%" r="75%"><stop offset="0%" stop-color="#FFE4EF"/><stop offset="55%" stop-color="#F2B8CF"/><stop offset="100%" stop-color="#C9A8E6"/></radialGradient></defs>
+                <path class="globo-piel" fill="url(#globoColor)" d="M60 6 C27 6 8 33 8 62 C8 95 35 120 55 127 L65 127 C85 120 112 95 112 62 C112 33 93 6 60 6 Z"/>
+                <ellipse cx="38" cy="38" rx="9" ry="17" transform="rotate(-28 38 38)" fill="#fff" opacity=".55"/>
+                <path class="globo-nudo" d="M54 126 L66 126 L63 134 L57 134 Z"/>
+              </svg>
+            </div>
+            <svg class="globo-hilo" viewBox="0 0 20 90" aria-hidden="true"><path d="M10 0 C2 15 18 30 10 45 C2 60 18 75 10 90"/></svg>
+            <span class="globo-texto" id="textoRespira">Toca el globo para empezar</span>
+          </div>
+        </div>
+        <p class="contador">Ciclos completados: <strong id="ciclos">0</strong></p>
+      </div>
+
+      <div class="juego card-suave" id="juego-adivina">
+        <p class="instruccion">Lee la situación y elige qué emoción sentiría esa persona.</p>
+        <div class="progreso"><div class="progreso-barra" id="progresoAdivina"></div></div>
+        <p class="situacion" id="situacion"></p>
+        <div class="opciones" id="opciones"></div>
+        <p class="feedback" id="feedback"></p>
+        <button class="btn btn-principal oculto" id="siguiente">Siguiente</button>
+      </div>
+
+      <div class="juego card-suave" id="juego-burbujas">
+        <p class="instruccion">Escribe una preocupación, conviértela en burbuja y tócala para dejarla ir.</p>
+        <div class="burbuja-form">
+          <input type="text" id="preocupacion" placeholder="Me preocupa..." maxlength="60">
+          <button class="btn btn-principal" id="crearBurbuja">Crear burbuja</button>
+        </div>
+        <div class="cielo" id="cielo"><p class="mensaje-cielo" id="mensajeCielo">Tus burbujas aparecerán aquí</p></div>
+      </div>
+
+      <div class="juego card-suave" id="juego-memorama">
+        <p class="instruccion">Une cada emoji con el nombre de su emoción.</p>
+        <div class="memo-info">Movimientos: <strong id="movimientos">0</strong> <button class="btn btn-suave" id="reiniciarMemo">Reiniciar</button></div>
+        <div class="memorama" id="memorama"></div>
+      </div>
+
+      <div class="juego card-suave" id="juego-jardin">
+        <p class="instruccion">Cada día que registras cómo te sientes, tu planta crece.</p>
+        <div class="jardin-zona"><svg id="jardin" viewBox="0 0 300 300" role="img" aria-label="Tu planta"></svg></div>
+        <p class="jardin-texto" id="jardinTexto"></p>
+      </div>
+
+      <div class="juego card-suave" id="juego-rueda">
+        <p class="instruccion">Gira la rueda y conoce emociones más específicas.</p>
+        <div class="rueda-zona">
+          <div class="rueda-puntero" aria-hidden="true"></div>
+          <svg id="rueda" class="rueda" viewBox="-160 -160 320 320" role="img" aria-label="Rueda de emociones"></svg>
+          <button class="btn btn-principal rueda-boton" id="girarRueda">Girar</button>
+        </div>
+        <div class="rueda-resultado oculto" id="ruedaResultado" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- ======================= PERFIL ======================= -->
+    <section class="pantalla" data-pantalla="perfil" hidden>
+      <div class="perfil-cabecera card-suave">
+        <div class="avatar-zona">
+          <button class="avatar grande" id="cambiarFoto" aria-label="Cambiar foto de perfil">
+            <span id="inicial">R</span>
+            <span class="avatar-capa">Cambiar foto</span>
+          </button>
+          <input type="file" id="inputFoto" accept="image/*" hidden>
+        </div>
+        <div class="perfil-datos" id="vistaDatos">
+          <h1 id="nombrePerfil">Tu nombre</h1>
+          <p class="bio" id="bioPerfil">Escribe algo sobre ti…</p>
+          <button class="btn btn-suave" id="editarPerfil">Editar perfil</button>
+        </div>
+        <form class="perfil-datos oculto" id="formPerfil">
+          <label>Nombre<input type="text" name="nombre" maxlength="60" required></label>
+          <label>Sobre ti<textarea name="bio" maxlength="200" rows="3"></textarea></label>
+          <div class="fila-botones">
+            <button type="button" class="btn btn-suave" id="cancelarPerfil">Cancelar</button>
+            <button type="submit" class="btn btn-principal">Guardar</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="stats">
+        <div class="stat card-suave"><strong id="statDias">0</strong><span>días registrados</span></div>
+        <div class="stat card-suave"><strong id="statRegistros">0</strong><span>emociones anotadas</span></div>
+        <div class="stat card-suave"><strong id="statNotas">0</strong><span>notas en tu diario</span></div>
+        <div class="stat card-suave"><strong id="statFrecuente">—</strong><span>emoción más frecuente</span></div>
+      </div>
+
+      <div class="card-suave bloque">
+        <div class="racha-cabecera">
+          <div class="racha-numero"><strong id="rachaActual">0</strong><span>días seguidos</span></div>
+          <div><h2 id="rachaTitulo">Tu racha</h2><p class="texto-suave" id="rachaSub"></p></div>
+        </div>
+        <div class="medallas" id="medallas"></div>
+      </div>
+
+      <div class="card-suave bloque">
+        <div class="bloque-cabecera">
+          <h2>Cómo ha cambiado tu ánimo</h2>
+          <div class="segmentado" id="rangoDias">
+            <button data-dias="7">7 días</button><button data-dias="30" class="activo">30 días</button><button data-dias="90">90 días</button>
+          </div>
+        </div>
+        <div class="grafica-caja"><canvas id="graficaAnimo" aria-label="Gráfica del ánimo por día"></canvas></div>
+      </div>
+
+      <div class="card-suave bloque">
+        <h2>Tus emociones en total</h2>
+        <div class="distribucion" id="distribucion"></div>
+      </div>
+
+      <div class="card-suave bloque">
+        <div class="exportar-fila"><button class="btn btn-suave" id="exportarPdf">Descargar este mes en PDF</button></div>
+        <div class="bloque-cabecera">
+          <button class="btn-icono" id="mesAnterior" aria-label="Mes anterior">‹</button>
+          <h2 id="tituloMes">Mes</h2>
+          <button class="btn-icono" id="mesSiguiente" aria-label="Mes siguiente">›</button>
+        </div>
+        <div class="calendario">
+          <div class="cal-dias-semana"><span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span></div>
+          <div class="cal-grid" id="calGrid"></div>
+        </div>
+      </div>
+      <div class="card-suave bloque dia-detalle">
+        <h2 id="tituloDia">Selecciona un día</h2>
+        <div id="contenidoDia"></div>
+      </div>
+
+      <!-- Ajustes -->
+      <div class="card-suave bloque">
+        <h2>Recordatorio diario</h2>
+        <p class="texto-suave">Una notificación "¿Cómo te sientes hoy?" a la hora que elijas, solo los días en que todavía no registras tu emoción.</p>
+        <form id="formRecordatorio" class="recordatorio-form">
+          <label class="interruptor"><input type="checkbox" name="activo"><span class="interruptor-pista"></span><span>Activar</span></label>
+          <label class="hora-campo">A las <input type="time" name="hora" value="20:00" required></label>
+          <button type="submit" class="btn btn-principal">Guardar</button>
+        </form>
+      </div>
+
+      <div class="card-suave bloque">
+        <h2>Privacidad</h2>
+        <p class="texto-suave">Todo lo que escribes se guarda solo en este celular. Nadie más lo ve: no hay servidor ni cuenta en internet.</p>
+        <div class="ajuste-fila">
+          <div><strong>PIN para abrir la app</strong><p class="texto-suave" id="estadoPin">Desactivado</p></div>
+          <button class="btn btn-suave" id="configurarPin">Activar PIN</button>
+        </div>
+        <div class="ajuste-fila">
+          <div><strong>Respaldo</strong><p class="texto-suave">Guarda una copia de todo para pasarla a otro celular.</p></div>
+          <div class="fila-botones">
+            <button class="btn btn-suave" id="exportarRespaldo">Guardar copia</button>
+            <button class="btn btn-suave" id="importarRespaldo">Cargar copia</button>
+            <input type="file" id="inputRespaldo" accept="application/json,.json" hidden>
+          </div>
+        </div>
+        <div class="ajuste-fila">
+          <div><strong>Borrar todo</strong><p class="texto-suave">Elimina tus notas, emociones y ajustes de este celular.</p></div>
+          <button class="btn btn-peligro" id="borrarTodo">Borrar</button>
+        </div>
+      </div>
+      <p class="version-app">Refugio Amigo · versión 2.0 · hecho por Alexis Jiménez Salas</p>
+    </section>
   </main>
-  <script src="js/conectar.js"></script>
+
+  <!-- Barra de pestañas -->
+  <nav class="barra-tabs" aria-label="Secciones">
+    <button data-ir="inicio" class="activo"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg><span>Inicio</span></button>
+    <button data-ir="diario"><svg viewBox="0 0 24 24"><path d="M6 3h10l3 3v15H6z"/><path d="M9 10h7M9 14h7M9 18h4"/></svg><span>Diario</span></button>
+    <button data-ir="calma"><svg viewBox="0 0 24 24"><path d="M12 21c-5-3-8-6.5-8-10.5A4.5 4.5 0 0 1 12 8a4.5 4.5 0 0 1 8 2.5C20 14.5 17 18 12 21z"/></svg><span>Calma</span></button>
+    <button data-ir="juegos"><svg viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="10" rx="5"/><path d="M8 11v4M6 13h4M15.5 12.5h.01M17.5 14.5h.01"/></svg><span>Juegos</span></button>
+    <button data-ir="perfil"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span>Perfil</span></button>
+  </nav>
+
+  <!-- Bienvenida (primer uso) -->
+  <div class="modal oculto" id="modalBienvenida">
+    <form class="modal-caja bienvenida" id="formBienvenida">
+      <img src="img/icono.png" alt="" class="icono-app">
+      <h2>Bienvenido a tu refugio</h2>
+      <p class="texto-suave">Un lugar tranquilo para escribir lo que sientes. Todo se queda en tu celular.</p>
+      <label class="campo-app">¿Cómo te llamas?<input type="text" name="nombre" maxlength="60" required autocomplete="given-name"></label>
+      <button class="btn btn-principal ancho" type="submit">Empezar</button>
+    </form>
+  </div>
+
+  <!-- Bloqueo con PIN -->
+  <div class="bloqueo oculto" id="bloqueo">
+    <div class="bloqueo-caja">
+      <img src="img/icono.png" alt="" class="icono-app">
+      <h2 id="tituloPin">Escribe tu PIN</h2>
+      <div class="pin-puntos" id="pinPuntos"></div>
+      <p class="error" id="errorPin" aria-live="polite"></p>
+      <div class="teclado" id="teclado"></div>
+      <button class="enlace-boton centro" id="olvidePin">Olvidé mi PIN</button>
+    </div>
+  </div>
+
+  <!-- Pregunta diaria -->
+  <div class="modal oculto" id="modalCheckin" role="dialog" aria-labelledby="tituloCheckin">
+    <div class="modal-caja checkin">
+      <p class="saludo" id="saludoCheckin">Hola</p>
+      <h2 id="tituloCheckin">¿Cómo te sientes hoy?</h2>
+      <div class="checkin-grid" id="checkinGrid"></div>
+      <div class="checkin-extra oculto" id="checkinExtra">
+        <label for="checkinIntensidad">¿Qué tan fuerte? <strong id="checkinValor">5</strong>/10</label>
+        <input type="range" id="checkinIntensidad" min="1" max="10" value="5">
+        <textarea id="checkinNota" placeholder="Si quieres, cuéntame por qué (se guarda en tu diario)" maxlength="5000"></textarea>
+      </div>
+      <div class="checkin-botones">
+        <button class="btn btn-suave" id="checkinLuego">Ahora no</button>
+        <button class="btn btn-principal" id="checkinGuardar" disabled>Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Respirar 1 minuto -->
+  <div class="modal oculto" id="modalRespira">
+    <div class="modal-caja modal-globo">
+      <div class="globo grande" id="burbujaModal" role="button" tabindex="0" aria-label="Globo de respiración">
+        <div class="globo-cuerpo">
+          <svg viewBox="0 0 120 140" aria-hidden="true">
+            <defs><radialGradient id="globoColor2" cx="38%" cy="30%" r="75%"><stop offset="0%" stop-color="#FFE4EF"/><stop offset="55%" stop-color="#F2B8CF"/><stop offset="100%" stop-color="#C9A8E6"/></radialGradient></defs>
+            <path class="globo-piel" fill="url(#globoColor2)" d="M60 6 C27 6 8 33 8 62 C8 95 35 120 55 127 L65 127 C85 120 112 95 112 62 C112 33 93 6 60 6 Z"/>
+            <ellipse cx="38" cy="38" rx="9" ry="17" transform="rotate(-28 38 38)" fill="#fff" opacity=".55"/>
+            <path class="globo-nudo" d="M54 126 L66 126 L63 134 L57 134 Z"/>
+          </svg>
+        </div>
+        <svg class="globo-hilo" viewBox="0 0 20 90" aria-hidden="true"><path d="M10 0 C2 15 18 30 10 45 C2 60 18 75 10 90"/></svg>
+        <span class="globo-texto" id="textoModal">Inhala</span>
+      </div>
+      <p id="tiempoModal">60 s</p>
+      <button class="btn btn-suave" id="cerrarModal">Cerrar</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="js/comun.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/chart.umd.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/juegos.js"></script>
 </body>
 </html>

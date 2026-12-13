@@ -443,7 +443,8 @@ select, input[type=text] {
   position: fixed; bottom: 24px; left: 50%; transform: translate(-50%, 100px); background: var(--superficie); padding: 14px 24px;
   border-radius: 999px; box-shadow: var(--sombra); font-weight: 600; transition: transform .6s ease; z-index: 300;
 }
-.toast.ver { transform: translate(-50%, 0); }
+.toast { pointer-events: none; opacity: 0; transition: transform .6s ease, opacity .4s ease; }
+.toast.ver { transform: translate(-50%, 0); opacity: 1; }
 footer { text-align: center; color: var(--texto-suave); padding: 40px 20px; }
 
 /* ---------- Utilidades ---------- */

@@ -66,7 +66,7 @@ Para correr las pruebas automáticas: `python -m pytest -v` (son 25 pruebas).
 - Lo que necesita internet sí o sí: videos y sonidos de las APIs, cambiar la contraseña, la foto de perfil y exportar a PDF.
 
 ### App nativa para Android
-Está en la carpeta [`app-android/`](app-android/README.md), hecha con Capacitor. GitHub compila el **APK automáticamente** y lo publica en **Releases**, para descargarlo directo en el celular.
+Está en la carpeta [`app-android/`](app-android/README.md), hecha con Capacitor. **Funciona sola en el celular**: no necesita este servidor, ni túnel, ni internet. Sus datos se guardan en el teléfono, el recordatorio es una notificación nativa, el PDF se crea en el celular, y tiene PIN y respaldo. GitHub compila el **APK automáticamente** y lo publica en **Releases**.
 
 ### Configuración nueva en `.env`
 | Variable | Para qué |

@@ -11,11 +11,6 @@ on:
       - "app/static/**"
       - ".github/workflows/android.yml"
   workflow_dispatch:
-    inputs:
-      refugio_url:
-        description: "Dirección predeterminada de tu página (opcional, se puede cambiar en la app)"
-        required: false
-        default: ""
 
 permissions:
   contents: write
@@ -50,14 +45,13 @@ jobs:
       - name: Instalar dependencias
         run: npm install --no-audit --no-fund
 
-      - name: Preparar pantallas de la app
-        run: npm run preparar
-        env:
-          REFUGIO_URL: ${{ github.event.inputs.refugio_url || vars.REFUGIO_URL }}
+      - name: Construir la app (pantallas y código)
+        run: npm run build
 
       - name: Crear proyecto Android, íconos y sincronizar
         run: |
           npx cap add android
+          cp res/drawable/ic_stat_refugio.xml android/app/src/main/res/drawable/
           npx capacitor-assets generate --android
           npx cap sync android
 

@@ -4,16 +4,12 @@
   "webDir": "www",
   "backgroundColor": "#FBF7F4",
   "server": {
-    "androidScheme": "https",
-    "errorPath": "sin-conexion.html",
-    "allowNavigation": [
-      "*.trycloudflare.com",
-      "*.onrender.com",
-      "*.pythonanywhere.com"
-    ]
+    "androidScheme": "https"
   },
-  "android": {
-    "resolveServiceWorkerRequests": false,
-    "allowMixedContent": false
+  "plugins": {
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_refugio",
+      "iconColor": "#A38BD4"
+    }
   }
 }
