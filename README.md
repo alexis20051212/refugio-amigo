@@ -64,6 +64,8 @@ Para correr las pruebas automáticas: `python -m pytest -v` (son 25 pruebas).
 | `ADMIN_CORREOS=tu@correo.com` | Correos que pueden entrar al panel de administrador (separados por coma). |
 | `RECORDATORIOS_ACTIVOS=1` | Activa el envío del recordatorio diario por correo. |
 
+**¿No llega el recordatorio?** Ejecuta `python revisar_recordatorios.py`. Te dice, cuenta por cuenta, por qué no se envió. Con `python revisar_recordatorios.py --probar tu@correo.com` manda uno de prueba al instante.
+
 Al actualizar desde una versión anterior **no se pierden datos**:
 - La base de datos recibe las columnas nuevas automáticamente.
 - Las cuentas que ya existían quedan como verificadas.
