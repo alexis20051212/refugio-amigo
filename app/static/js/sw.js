@@ -5,7 +5,7 @@
 // - Datos (/api): internet primero; sin conexión se responde con la última copia guardada.
 // - Lo que se ESCRIBE sin conexión no pasa por aquí: lo guarda sinconexion.js y lo envía después.
 // Las copias de páginas y datos se borran al cerrar sesión.
-const ESTATICOS = "refugio-estaticos-v4";
+const ESTATICOS = "refugio-estaticos-v5";
 const PAGINAS = "refugio-paginas";
 const DATOS = "refugio-datos";
 const CACHES_VALIDAS = [ESTATICOS, PAGINAS, DATOS];
@@ -17,7 +17,7 @@ const ARCHIVOS = [
   "/manifest.webmanifest",
   "/static/css/styles.css",
   "/static/js/tema.js", "/static/js/comun.js", "/static/js/sinconexion.js", "/static/js/app.js",
-  "/static/js/audio.js", "/static/js/juegos.js", "/static/js/jardin.js", "/static/js/rueda.js", "/static/js/media.js", "/static/js/pwa.js",
+  "/static/js/audio.js", "/static/js/juegos.js", "/static/js/juegos-mas.js", "/static/js/jardin.js", "/static/js/rueda.js", "/static/js/media.js", "/static/js/pwa.js",
   "/static/js/perfil.js", "/static/js/password.js", "/static/js/admin.js", "/static/js/offline.js",
   "/static/vendor/chart.umd.js",
   "/static/fonts/nunito-latin-wght-normal.woff2", "/static/fonts/nunito-latin-ext-wght-normal.woff2",

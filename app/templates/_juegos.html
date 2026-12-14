@@ -5,6 +5,20 @@
   <button class="tab" data-juego="cielo">Constelaciones</button>
   <button class="tab" data-juego="linternas">Linternas</button>
   <button class="tab" data-juego="burbujas">Burbujas</button>
+  <button class="tab" data-juego="lluvia">Ventana con lluvia</button>
+  <button class="tab" data-juego="carillon">Carillón de viento</button>
+  <button class="tab" data-juego="luciernagas">Luciérnagas</button>
+  <button class="tab" data-juego="arenacolor">Arena de colores</button>
+  <button class="tab" data-juego="tinta">Gotas de tinta</button>
+  <button class="tab" data-juego="arpa">Arpa de luz</button>
+  <button class="tab" data-juego="nieve">Bola de nieve</button>
+  <button class="tab" data-juego="degradado">Ordena los colores</button>
+  <button class="tab" data-juego="jabon">Pompas de jabón</button>
+  <button class="tab" data-juego="pendulos">Ola de péndulos</button>
+  <button class="tab" data-juego="espirografo">Espirógrafo</button>
+  <button class="tab" data-juego="playa">Escribe en la arena</button>
+  <button class="tab" data-juego="memoria">Memoria tranquila</button>
+  <button class="tab" data-juego="prado">Prado de flores</button>
   <button class="tab" data-juego="jardin">Tu planta</button>
 </div>
 <div class="juegos-sonido"><button class="chip" id="sonidoJuegos" aria-pressed="true">Sonido: sí</button></div>
@@ -60,6 +74,127 @@
   <div class="juego-barra">
     <button class="chip" id="burbujasNueva">Hoja nueva</button>
     <span class="juego-dato">Burbujas reventadas: <strong id="contadorBurbujas">0</strong></span>
+  </div>
+</div>
+
+<div class="juego card-suave" id="juego-lluvia">
+  <p class="instruccion">Pasa el dedo por el vidrio empañado para ver la ciudad. Escucha la lluvia; el vidrio se vuelve a empañar solito.</p>
+  <div class="lienzo-zona"><canvas class="lienzo" id="lienzo-lluvia" aria-label="Ventana con lluvia"></canvas></div>
+  <div class="juego-barra">
+    <button class="chip" id="lluviaEmpanar">Empañar de nuevo</button>
+  </div>
+</div>
+
+<div class="juego card-suave" id="juego-carillon">
+  <p class="instruccion">Toca o desliza el dedo por los tubos para hacerlos sonar. Con la brisa activada se mueven solos.</p>
+  <div class="lienzo-zona"><canvas class="lienzo" id="lienzo-carillon" aria-label="Carillón de viento"></canvas></div>
+  <div class="juego-barra">
+    <button class="chip" id="carillonBrisa">Brisa: sí</button>
+  </div>
+</div>
+
+<div class="juego card-suave" id="juego-luciernagas">
+  <p class="instruccion">Mueve el dedo y las luciérnagas te seguirán. Toca para que aparezcan más.</p>
+  <div class="lienzo-zona"><canvas class="lienzo" id="lienzo-luciernagas" aria-label="Luciérnagas"></canvas></div>
+</div>
+
+<div class="juego card-suave" id="juego-arenacolor">
+  <p class="instruccion">Mantén el dedo presionado para dejar caer arena. El color cambia poco a poco y se forman capas.</p>
+  <div class="lienzo-zona"><canvas class="lienzo" id="lienzo-arenacolor" aria-label="Arena de colores"></canvas></div>
+  <div class="juego-barra">
+    <button class="chip" id="arenacolorVaciar">Vaciar</button>
+    <button class="chip" id="arenacolorGuardar">Guardar imagen</button>
+  </div>
+</div>
+
+<div class="juego card-suave" id="juego-tinta">
+  <p class="instruccion">Toca el papel para dejar caer gotas de tinta que se extienden como acuarela.</p>
+  <div class="lienzo-zona"><canvas class="lienzo" id="lienzo-tinta" aria-label="Gotas de tinta"></canvas></div>
+  <div class="juego-barra">
+    <button class="chip" id="tintaColor">Tinta: arcoíris</button>
+    <button class="chip" id="tintaLimpiar">Papel nuevo</button>
+    <button class="chip" id="tintaGuardar">Guardar imagen</button>
+  </div>
+</div>
+
+<div class="juego card-suave" id="juego-arpa">
+  <p class="instruccion">Desliza el dedo de lado a lado para tocar las cuerdas. Cualquier combinación suena bonita.</p>
+  <div class="lienzo-zona"><canvas class="lienzo" id="lienzo-arpa" aria-label="Arpa de luz"></canvas></div>
+  <div class="juego-barra">
+    <button class="chip" id="arpaSola">Que toque sola: no</button>
+  </div>
+</div>
+
+<div class="juego card-suave" id="juego-nieve">
+  <p class="instruccion">Arrastra el dedo para agitar la bola y mira cómo la nieve cae despacio.</p>
+  <div class="lienzo-zona"><canvas class="lienzo" id="lienzo-nieve" aria-label="Bola de nieve"></canvas></div>
+  <div class="juego-barra">
+    <button class="chip" id="nieveAgitar">Agitar</button>
+  </div>
+</div>
+
+<div class="juego card-suave" id="juego-degradado">
+  <p class="instruccion">Toca dos cuadros para cambiarlos de lugar y arma el degradado. Los cuadros con punto ya están en su sitio.</p>
+  <div class="lienzo-zona"><canvas class="lienzo" id="lienzo-degradado" aria-label="Ordena los colores"></canvas></div>
+  <div class="juego-barra">
+    <button class="chip" id="degradadoNuevo">Otro degradado</button>
+    <button class="chip" id="degradadoNivel">Tamaño: 5×6</button>
+    <span class="juego-dato">Movimientos: <strong id="degradadoMovs">0</strong></span>
+  </div>
+</div>
+
+<div class="juego card-suave" id="juego-jabon">
+  <p class="instruccion">Desliza el dedo para soplar pompas. Tócalas para reventarlas o déjalas flotar.</p>
+  <div class="lienzo-zona"><canvas class="lienzo" id="lienzo-jabon" aria-label="Pompas de jabón"></canvas></div>
+  <div class="juego-barra">
+    <button class="chip" id="jabonSoplar">Soplar muchas</button>
+  </div>
+</div>
+
+<div class="juego card-suave" id="juego-pendulos">
+  <p class="instruccion">Solo mira: los péndulos forman olas y figuras que se repiten cada minuto.</p>
+  <div class="lienzo-zona"><canvas class="lienzo" id="lienzo-pendulos" aria-label="Ola de péndulos"></canvas></div>
+  <div class="juego-barra">
+    <button class="chip" id="pendulosVelocidad">Velocidad: normal</button>
+    <button class="chip" id="pendulosNotas">Notas: no</button>
+    <button class="chip" id="pendulosReiniciar">Empezar de nuevo</button>
+  </div>
+</div>
+
+<div class="juego card-suave" id="juego-espirografo">
+  <p class="instruccion">Mira cómo se dibujan figuras con engranes. Toca en cualquier lugar para empezar otra encima.</p>
+  <div class="lienzo-zona"><canvas class="lienzo" id="lienzo-espirografo" aria-label="Espirógrafo"></canvas></div>
+  <div class="juego-barra">
+    <button class="chip" id="espirografoLimpiar">Hoja nueva</button>
+    <button class="chip" id="espirografoGuardar">Guardar imagen</button>
+  </div>
+</div>
+
+<div class="juego card-suave" id="juego-playa">
+  <p class="instruccion">Escribe con el dedo o con el teclado algo que quieras soltar. Las olas lo irán borrando.</p>
+  <div class="lienzo-zona"><canvas class="lienzo" id="lienzo-playa" aria-label="Escribe en la arena"></canvas></div>
+  <form class="juego-barra linterna-form" id="formPlaya">
+    <input type="text" id="playaTexto" maxlength="40" placeholder="Algo que quieras soltar" aria-label="Texto para escribir en la arena">
+    <button class="btn btn-principal" type="submit">Escribir</button>
+  </form>
+</div>
+
+<div class="juego card-suave" id="juego-memoria">
+  <p class="instruccion">Voltea dos cartas y encuentra las parejas. Sin reloj ni prisa.</p>
+  <div class="lienzo-zona"><canvas class="lienzo" id="lienzo-memoria" aria-label="Memoria tranquila"></canvas></div>
+  <div class="juego-barra">
+    <button class="chip" id="memoriaNueva">Jugar otra vez</button>
+    <button class="chip" id="memoriaNivel">Cartas: 16</button>
+    <span class="juego-dato" id="memoriaDato"></span>
+  </div>
+</div>
+
+<div class="juego card-suave" id="juego-prado">
+  <p class="instruccion">Toca el pasto para plantar flores. Desliza el dedo para plantar muchas.</p>
+  <div class="lienzo-zona"><canvas class="lienzo" id="lienzo-prado" aria-label="Prado de flores"></canvas></div>
+  <div class="juego-barra">
+    <button class="chip" id="pradoNuevo">Prado nuevo</button>
+    <span class="juego-dato">Flores plantadas: <strong id="pradoTotal">0</strong></span>
   </div>
 </div>
 

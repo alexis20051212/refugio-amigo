@@ -18,7 +18,7 @@ App de Android hecha con **Capacitor 9**. **Funciona sola en el celular:** no ne
   - Mezclador de sonidos (lluvia, olas, viento, cuenco, ruido marrón, melodía) generados en el celular, con temporizador.
   - Técnica 5-4-3-2-1.
   - Guía de emociones y botón para llamar a la Línea de la Vida.
-- **Juegos para relajarte:** estanque zen, jardín de arena, mandala mágico, constelaciones, linternas al cielo, plástico de burbujas y tu planta. Son los mismos archivos que usa la web (`app/templates/_juegos.html` y `app/static/js/juegos.js`).
+- **Juegos para relajarte:** 20 juegos (estanque zen, jardín de arena, mandala, constelaciones, linternas, burbujas, lluvia, carillón, luciérnagas, arena de colores, tinta, arpa, bola de nieve, ordena los colores, pompas de jabón, péndulos, espirógrafo, escribe en la arena, memoria y prado de flores) y tu planta. Son los mismos archivos que usa la web (`app/templates/_juegos.html`, `app/static/js/juegos.js` y `app/static/js/juegos-mas.js`).
 - **Rueda de emociones** dentro de la guía.
 - **Perfil:**
   - Foto, nombre y frase.

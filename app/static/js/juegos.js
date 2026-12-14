@@ -60,10 +60,33 @@
       }
       arena.gain.setTargetAtTime(activo ? Math.min(0.3, v) : 0, a.currentTime, 0.08);
     }
+    // Fondos de sonido en bucle (lluvia, olas): solo cambian el volumen cuando hace falta
+    const bucles = {};
+    function ambiente(clave, vol, { freq = 900, q = 0.6, tipo = "lowpass" } = {}) {
+      const objetivo = activo && !document.hidden ? Math.round(vol * 100) / 100 : 0;
+      let b = bucles[clave];
+      if (!b) {
+        if (!objetivo) return;
+        const a = c();
+        const buf = a.createBuffer(1, a.sampleRate * 3, a.sampleRate), d = buf.getChannelData(0);
+        let u = 0;
+        for (let i = 0; i < d.length; i++) { u = (u + 0.04 * (Math.random() * 2 - 1)) / 1.04; d[i] = u * 2.5 + (Math.random() * 2 - 1) * 0.25; }
+        const s = a.createBufferSource(); s.buffer = buf; s.loop = true;
+        const f = a.createBiquadFilter(); f.type = tipo; f.frequency.value = freq; f.Q.value = q;
+        const g = a.createGain(); g.gain.value = 0;
+        s.connect(f).connect(g).connect(a.destination); s.start();
+        b = bucles[clave] = { g, ultimo: 0 };
+      }
+      if (b.ultimo === objetivo) return;
+      b.ultimo = objetivo;
+      b.g.gain.setTargetAtTime(objetivo, ctx.currentTime, 0.25);
+    }
+    const silencio = () => { for (const k in bucles) ambiente(k, 0); };
+    document.addEventListener("visibilitychange", () => { if (document.hidden) { silencio(); if (arena) arenaVolumen(0); } });
     return {
-      tono, pop, arenaVolumen,
+      tono, pop, arenaVolumen, ambiente,
       get activo() { return activo; },
-      set activo(x) { activo = x; escribir("juegosSonido", x ? "si" : "no"); if (!x) arenaVolumen(0); },
+      set activo(x) { activo = x; escribir("juegosSonido", x ? "si" : "no"); if (!x) { arenaVolumen(0); silencio(); } },
     };
   })();
 
@@ -82,7 +105,7 @@
       const w = Math.round(r.width), h = Math.round(r.height);
       if (!forzar && w === l.w && h === l.h) return false;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      l.w = w; l.h = h; c.width = w * dpr; c.height = h * dpr;
+      l.w = w; l.h = h; l.dpr = dpr; c.width = w * dpr; c.height = h * dpr;
       l.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       return true;
     };
@@ -576,6 +599,7 @@
     document.querySelectorAll(".tab[data-juego]").forEach(t => t.classList.toggle("activo", t === tab));
     document.querySelectorAll(".juego").forEach(p => p.classList.toggle("activo", p.id === "juego-" + tab.dataset.juego));
     activar(tab.dataset.juego);
+    document.getElementById("juego-" + tab.dataset.juego)?.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }));
   const botonSonido = qs("#sonidoJuegos");
   if (botonSonido) {
@@ -585,6 +609,9 @@
   }
   // Si la ventana cambia de tamaño, el juego visible se vuelve a acomodar
   window.addEventListener("resize", () => { const j = JUEGOS[actual]; if (j && j.l.c.offsetParent && j.l.ajustar()) j.alAjustar?.(); });
+
+  // Piezas compartidas para juegos-mas.js (los juegos 7 al 20)
+  window.JuegosRefugio = { JUEGOS, Sonido, lienzo, punto, arrastre, guardarImagen, azar, PENTA, notaPorPosicion, oscuro, avisar, leer, escribir, qs };
 
   const primero = document.querySelector(".tab[data-juego].activo")?.dataset.juego || "estanque";
   activar(primero);

@@ -26,6 +26,7 @@ copiar("js/tema.js", "js/tema.js");
 copiar("js/comun.js", "js/comun.js");
 copiar("js/audio.js", "js/audio.js");
 copiar("js/juegos.js", "js/juegos.js");
+copiar("js/juegos-mas.js", "js/juegos-mas.js");
 copiar("js/jardin.js", "js/jardin.js");
 copiar("js/rueda.js", "js/rueda.js");
 copiar("img/logo-128.png", "img/logo-128.png");

@@ -34,9 +34,7 @@ nav.barra-tabs {
 .barra-tabs button.activo { color: var(--lavanda-fuerte); background: var(--superficie-2); }
 
 /* Juegos: pestañas con desplazamiento horizontal */
-.tabs-juegos { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 0 16px 4px; }
-.tabs-juegos::-webkit-scrollbar { display: none; }
-.tabs-juegos .tab { white-space: nowrap; flex-shrink: 0; }
+.tabs-juegos { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 6px; }
 
 /* Bienvenida */
 .bienvenida { width: min(420px, 92vw); text-align: center; }
@@ -97,5 +95,5 @@ nav.barra-tabs {
 .clave-form input { width: 100%; border: 1px solid var(--borde); border-radius: 16px; padding: 12px 82px 12px 16px; font: inherit; background: var(--superficie); color: var(--texto); }
 .fila-botones.izquierda { justify-content: flex-start; }
 .app .lienzo-zona { height: min(58vh, 460px); }
-.app .tabs-juegos .tab { font-size: .85rem; padding: 9px 14px; }
+.app .tabs-juegos .tab { font-size: .78rem; padding: 8px 6px; }
 .app .rueda-bloque { margin-top: 18px; }

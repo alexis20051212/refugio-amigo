@@ -40,13 +40,27 @@ Para correr las pruebas automáticas: `python -m pytest -v` (son 25 pruebas).
 
 ### Para relajarse
 - Videos de YouTube y Pixabay, sonidos de Freesound y un mezclador de sonidos que funciona sin internet.
-- **Juegos para relajarte** (sin puntos ni prisa, con sonidos suaves que se pueden apagar):
+- **20 juegos para relajarte** (sin puntos ni prisa, con sonidos suaves que se pueden apagar):
   - **Estanque zen:** tocas el agua, salen ondas con notas musicales y los peces koi se acercan.
   - **Jardín de arena:** rastrillas la arena con el dedo, pones piedras y alisas todo.
   - **Mandala mágico:** cada trazo se repite en espejo. Se puede guardar como imagen.
   - **Constelaciones:** unes estrellas y la app le pone nombre a tu constelación.
   - **Linternas al cielo:** escribes un deseo o algo que quieras soltar y lo dejas volar.
   - **Plástico de burbujas:** revientas burbujas una por una o pasando el dedo.
+  - **Ventana con lluvia:** limpias el vidrio empañado con el dedo mientras se escucha la lluvia.
+  - **Carillón de viento:** tubos que suenan al tocarlos y con la brisa.
+  - **Luciérnagas:** siguen tu dedo en un prado de noche.
+  - **Arena de colores:** dejas caer arena que forma capas de colores.
+  - **Gotas de tinta:** gotas que se extienden como acuarela. Se puede guardar como imagen.
+  - **Arpa de luz:** cuerdas que suenan al deslizar el dedo; también puede tocar sola.
+  - **Bola de nieve:** la agitas y la nieve cae despacio sobre una casita.
+  - **Ordena los colores:** cambias cuadros de lugar hasta armar un degradado.
+  - **Pompas de jabón:** soplas pompas con el dedo y las revientas.
+  - **Ola de péndulos:** péndulos que forman olas y figuras para solo mirar.
+  - **Espirógrafo:** figuras hechas con engranes que se dibujan solas.
+  - **Escribe en la arena:** escribes algo que quieras soltar y las olas lo borran.
+  - **Memoria tranquila:** encuentras parejas de cartas sin reloj.
+  - **Prado de flores:** plantas flores que crecen y se mueven con el viento.
   - **Tu planta:** crece con cada día que registras tus emociones.
 - **Rueda de emociones** dentro de la guía: 18 emociones específicas para aprender a ponerle nombre a lo que sientes.
 
