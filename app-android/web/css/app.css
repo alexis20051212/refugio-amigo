@@ -78,3 +78,21 @@ nav.barra-tabs {
 .app .emociones-grid { grid-template-columns: repeat(3, 1fr); gap: 10px; }
 .app .emocion-btn { padding: 14px 4px; font-size: .85rem; border-radius: 22px; }
 .app .emocion-btn .emoji { font-size: 2rem; }
+
+/* Videos y recordatorio */
+.app .videos-grid { grid-template-columns: 1fr; gap: 14px; margin-top: 8px; }
+.video-card .mini { background-color: var(--superficie-2); }
+.lista-youtube { display: grid; gap: 10px; margin-top: 8px; }
+.lista-youtube a { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 16px; border-radius: 18px;
+  background: var(--superficie); border: 1px solid var(--borde); color: var(--texto); text-decoration: none; font-weight: 700; }
+.lista-youtube a::after { content: "↗"; color: var(--lavanda-fuerte); }
+.video-caja { width: min(720px, 96vw); padding: 16px; }
+.pequeno-centro { font-size: .82rem; text-align: center; margin: 0; }
+.centro-botones { justify-content: center; }
+.estado-recordatorio { margin: 12px 0 10px; padding: 12px 14px; border-radius: 16px; background: var(--superficie-3); font-size: .9rem; display: grid; gap: 4px; }
+.estado-recordatorio:empty { display: none; }
+.estado-recordatorio .ok { color: var(--exito-texto); font-weight: 700; }
+.estado-recordatorio .alerta { color: var(--error-texto); font-weight: 700; }
+.clave-form { display: grid; gap: 10px; margin-top: 10px; }
+.clave-form input { width: 100%; border: 1px solid var(--borde); border-radius: 16px; padding: 12px 82px 12px 16px; font: inherit; background: var(--superficie); color: var(--texto); }
+.fila-botones.izquierda { justify-content: flex-start; }

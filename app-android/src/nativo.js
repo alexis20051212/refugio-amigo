@@ -12,16 +12,48 @@ const DIAS_PROGRAMADOS = 7;
 
 // ---------- Recordatorio diario con notificaciones locales ----------
 // Se programan los próximos 7 días; hoy se omite si ya registraste tu emoción.
-// Cada vez que abres la app o registras una emoción se vuelven a programar.
+// Cada vez que abres la app, vuelves a ella o registras una emoción se vuelven a programar.
+const CANAL = "recordatorio";
+let canalListo = false;
+
+async function asegurarCanal() {
+  if (canalListo) return;
+  // Canal propio con importancia ALTA: así la notificación suena y aparece arriba
+  await LocalNotifications.createChannel({
+    id: CANAL, name: "Recordatorio diario", description: "¿Cómo te sientes hoy?",
+    importance: 4, visibility: 1, vibration: true, lights: true, lightColor: "#A38BD4",
+  }).catch(() => {});
+  canalListo = true;
+}
+
+async function permisoNotificaciones(pedir) {
+  let p = await LocalNotifications.checkPermissions();
+  if (p.display !== "granted" && pedir) p = await LocalNotifications.requestPermissions();
+  return p.display === "granted";
+}
+
+// Android 12+: sin el permiso "Alarmas y recordatorios" Android puede retrasar mucho la notificación
+export async function alarmasExactasPermitidas() {
+  if (!esNativo) return true;
+  try {
+    const r = await LocalNotifications.checkExactNotificationSetting();
+    return r.exact_alarm === "granted";
+  } catch { return true; }               // Android 11 o menor: no existe este permiso
+}
+export async function abrirAjusteAlarmasExactas() {
+  if (esNativo) await LocalNotifications.changeExactNotificationSetting().catch(() => {});
+}
+
 export async function programarRecordatorios({ activo, hora }, registradoHoy, pedirPermiso = false) {
   if (!esNativo) return false;
   const ids = Array.from({ length: DIAS_PROGRAMADOS }, (_, i) => ({ id: BASE_ID + i }));
   await LocalNotifications.cancel({ notifications: ids }).catch(() => {});
   if (!activo) return true;
 
-  let permiso = await LocalNotifications.checkPermissions();
-  if (permiso.display !== "granted" && pedirPermiso) permiso = await LocalNotifications.requestPermissions();
-  if (permiso.display !== "granted") throw new Error("Activa las notificaciones de Refugio Amigo en los ajustes de tu celular");
+  if (!(await permisoNotificaciones(pedirPermiso))) {
+    throw new Error("Activa las notificaciones de Refugio Amigo en los ajustes de tu celular");
+  }
+  await asegurarCanal();
 
   const [h, m] = hora.split(":").map(Number);
   const ahora = new Date();
@@ -33,12 +65,41 @@ export async function programarRecordatorios({ activo, hora }, registradoHoy, pe
       id: BASE_ID + i,
       title: "¿Cómo te sientes hoy?",
       body: "Tómate un minuto para registrar cómo te sientes.",
+      channelId: CANAL,
       schedule: { at, allowWhileIdle: true },
       autoCancel: true,
     });
   }
   if (notificaciones.length) await LocalNotifications.schedule({ notifications: notificaciones });
   return true;
+}
+
+// Notificación de prueba en 5 segundos (sin importar si ya registraste hoy)
+export async function probarNotificacion() {
+  if (!esNativo) throw new Error("Las notificaciones solo funcionan en la app de Android");
+  if (!(await permisoNotificaciones(true))) throw new Error("Activa las notificaciones de Refugio Amigo en los ajustes de tu celular");
+  await asegurarCanal();
+  await LocalNotifications.schedule({ notifications: [{
+    id: 999, title: "¿Cómo te sientes hoy? (prueba)", body: "Si ves esto, el recordatorio funciona.",
+    channelId: CANAL, schedule: { at: new Date(Date.now() + 5000), allowWhileIdle: true }, autoCancel: true,
+  }] });
+}
+
+// Para mostrar en pantalla cuándo llega el siguiente
+export async function proximoRecordatorio() {
+  if (!esNativo) return null;
+  try {
+    const { notifications } = await LocalNotifications.getPending();
+    const fechas = notifications
+      .filter(n => n.id >= BASE_ID && n.id < BASE_ID + DIAS_PROGRAMADOS && n.schedule?.at)
+      .map(n => new Date(n.schedule.at)).sort((a, b) => a - b);
+    return fechas[0] || null;
+  } catch { return null; }
+}
+
+export async function estadoPermisoNotificaciones() {
+  if (!esNativo) return "web";
+  return (await LocalNotifications.checkPermissions()).display;
 }
 
 export function alTocarNotificacion(fn) {

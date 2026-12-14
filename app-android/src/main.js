@@ -3,7 +3,11 @@ import { BD, Ajustes, exportarTodo, importarTodo, borrarTodo } from "./db.js";
 import {
   EMOCIONES, ETIQUETAS, diaISO, fechaHora, racha, resumenSemana, historialMes, tendencia, buscarNotas,
 } from "./logica.js";
-import { esNativo, programarRecordatorios, alTocarNotificacion, compartirArchivo, alBotonAtras, salirDeApp, alPausarYVolver } from "./nativo.js";
+import {
+  esNativo, programarRecordatorios, alTocarNotificacion, compartirArchivo, alBotonAtras, salirDeApp, alPausarYVolver,
+  probarNotificacion, proximoRecordatorio, alarmasExactasPermitidas, abrirAjusteAlarmasExactas, estadoPermisoNotificaciones,
+} from "./nativo.js";
+import { TEMAS, buscarVideos, leerClave, guardarClave, urlBusquedaYoutube, urlVideoYoutube, urlEmbed } from "./videos.js";
 import { tienePin, guardarPin, quitarPin, verificarPin } from "./pin.js";
 import { generarPdfMes } from "./pdf.js";
 
@@ -29,6 +33,7 @@ function mostrar(nombre) {
   qa(".barra-tabs [data-ir]").forEach(b => b.classList.toggle("activo", b.dataset.ir === nombre));
   window.scrollTo({ top: 0 });
   if (nombre === "perfil") pintarPerfil();
+  if (nombre === "calma") pintarVideos();
 }
 const irA = nombre => { if (location.hash !== "#" + nombre) location.hash = nombre; else mostrar(nombre); };
 window.addEventListener("hashchange", () => mostrar(location.hash.slice(1)));
@@ -277,6 +282,54 @@ function mostrarGuia(k) {
 q("#guiaChips").addEventListener("click", e => { const b = e.target.closest(".chip"); if (b) mostrarGuia(b.dataset.e); });
 mostrarGuia("ansioso");
 
+// ===================== Calma: videos =====================
+let temaVideo = "guiada";
+q("#temasVideo").innerHTML = Object.entries(TEMAS).map(([k, t]) => `<button class="chip ${k === temaVideo ? "activo" : ""}" data-tema="${k}">${t.nombre}</button>`).join("");
+q("#temasVideo").addEventListener("click", e => {
+  const b = e.target.closest(".chip"); if (!b) return;
+  temaVideo = b.dataset.tema;
+  qa("#temasVideo .chip").forEach(x => x.classList.toggle("activo", x === b));
+  pintarVideos();
+});
+const enlaceExterno = url => esNativo ? `href="${url}"` : `href="${url}" target="_blank" rel="noopener"`;
+
+async function pintarVideos() {
+  const grid = q("#videosGrid"), aviso = q("#avisoVideos");
+  const clave = await leerClave();
+  if (!clave) {
+    aviso.innerHTML = `Agrega tu clave de YouTube en <button class="enlace-boton" data-ir="perfil">Perfil</button> para ver los videos aquí. Mientras, ábrelos en YouTube:`;
+    grid.innerHTML = `<div class="lista-youtube">${Object.entries(TEMAS).map(([k, t]) =>
+      `<a ${enlaceExterno(urlBusquedaYoutube(k))}>${t.nombre}: ${t.busqueda}</a>`).join("")}</div>`;
+    return;
+  }
+  aviso.textContent = navigator.onLine ? "" : "Sin internet: se muestran los últimos videos guardados, pero para verlos necesitas conexión.";
+  grid.innerHTML = Array.from({ length: 3 }, () => `<div class="esqueleto"></div>`).join("");
+  try {
+    const videos = await buscarVideos(temaVideo, clave);
+    grid.innerHTML = videos.length ? videos.map(v => `<button class="video-card" data-id="${esc(v.id)}">
+        <div class="mini" style="background-image:url('${esc(v.miniatura)}')"></div>
+        <div class="info"><h4>${esc(v.titulo)}</h4><small>${esc(v.canal)}</small></div></button>`).join("")
+      : `<p class="vacio">No encontramos videos de este tema.</p>`;
+  } catch (err) {
+    grid.innerHTML = `<p class="vacio">${esc(err.message)}</p>
+      <div class="lista-youtube"><a ${enlaceExterno(urlBusquedaYoutube(temaVideo))}>Buscar "${TEMAS[temaVideo].nombre}" en YouTube</a></div>`;
+  }
+}
+q("#videosGrid").addEventListener("click", e => {
+  const b = e.target.closest(".video-card"); if (!b) return;
+  if (!navigator.onLine) return toast("Necesitas internet para ver videos");
+  detenerTodo?.();
+  q("#iframeVideo").src = urlEmbed(b.dataset.id);
+  const a = q("#abrirEnYoutube");
+  a.href = urlVideoYoutube(b.dataset.id);
+  if (!esNativo) { a.target = "_blank"; a.rel = "noopener"; }
+  abrirModal("#modalVideo");
+});
+function cerrarVideo() { q("#iframeVideo").src = "about:blank"; cerrarModal("#modalVideo"); }
+q("#cerrarVideo").addEventListener("click", cerrarVideo);
+q("#abrirEnYoutube").addEventListener("click", () => setTimeout(cerrarVideo, 300));
+window.addEventListener("online", () => { if (!q('[data-pantalla="calma"]').hidden) pintarVideos(); });
+
 // ===================== Perfil =====================
 function pintarDatosPerfil() {
   q("#nombrePerfil").textContent = perfil?.nombre || "Tu nombre";
@@ -445,6 +498,38 @@ async function reprogramar(pedirPermiso = false) {
   const conf = await Ajustes.leer("recordatorio", { activo: false, hora: "20:00" });
   return programarRecordatorios(conf, registradoHoy(), pedirPermiso);
 }
+const DIAS_SEMANA = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
+async function pintarEstadoRecordatorio() {
+  const caja = q("#estadoRecordatorio");
+  const conf = await Ajustes.leer("recordatorio", { activo: false, hora: "20:00" });
+  if (!esNativo) { caja.innerHTML = `<span>Las notificaciones funcionan en la app de Android.</span>`; return; }
+  if (!conf.activo) { caja.innerHTML = `<span>El recordatorio está desactivado.</span>`; q("#permitirExactas").classList.add("oculto"); return; }
+  const permiso = await estadoPermisoNotificaciones();
+  const exactas = await alarmasExactasPermitidas();
+  const prox = await proximoRecordatorio();
+  const lineas = [];
+  lineas.push(permiso === "granted" ? `<span class="ok">Notificaciones permitidas</span>`
+    : `<span class="alerta">Las notificaciones están bloqueadas. Actívalas en Ajustes del celular → Apps → Refugio Amigo → Notificaciones.</span>`);
+  lineas.push(exactas ? `<span class="ok">Alarmas exactas permitidas</span>`
+    : `<span class="alerta">Android puede retrasar el recordatorio. Toca "Permitir alarmas exactas".</span>`);
+  q("#permitirExactas").classList.toggle("oculto", exactas);
+  if (prox) {
+    const hoy = diaISO(), dia = diaISO(prox);
+    const cuando = dia === hoy ? "hoy" : dia === diaISO(new Date(Date.now() + 864e5)) ? "mañana" : "el " + DIAS_SEMANA[prox.getDay()];
+    lineas.push(`<span>Próximo recordatorio: <strong>${cuando} a las ${conf.hora}</strong></span>`);
+  }
+  if (registradoHoy()) lineas.push(`<span>Hoy ya registraste tu emoción, por eso hoy no se envía. Para verlo ahora, toca "Probar notificación".</span>`);
+  caja.innerHTML = lineas.join("");
+}
+q("#probarNotificacion").addEventListener("click", async () => {
+  try { await probarNotificacion(); toast("Llegará en 5 segundos. Puedes salir de la app para verla."); setTimeout(pintarEstadoRecordatorio, 1000); }
+  catch (err) { toast(err.message); }
+});
+q("#permitirExactas").addEventListener("click", async () => {
+  await abrirAjusteAlarmasExactas();
+  toast('Activa "Permitir alarmas y recordatorios" y regresa a la app');
+});
+
 q("#formRecordatorio").addEventListener("submit", async e => {
   e.preventDefault();
   const f = e.target, conf = { activo: f.activo.checked, hora: f.hora.value || "20:00" };
@@ -453,11 +538,39 @@ q("#formRecordatorio").addEventListener("submit", async e => {
   try {
     await reprogramar(true);
     toast(conf.activo ? `Te recordaremos a las ${conf.hora}` : "Recordatorio desactivado");
+    if (conf.activo && !(await alarmasExactasPermitidas()) &&
+        confirm('Para que el recordatorio llegue a tiempo, Android necesita el permiso "Alarmas y recordatorios". ¿Abrir el ajuste?')) {
+      await abrirAjusteAlarmasExactas();
+    }
   } catch (err) {
     f.activo.checked = false;
     await Ajustes.escribir("recordatorio", { ...conf, activo: false });
     toast(err.message);
   }
+  pintarEstadoRecordatorio();
+});
+
+// ----- Clave de YouTube -----
+async function pintarClave() {
+  const clave = await leerClave();
+  q("#formYoutube").clave.value = clave;
+  q("#estadoClave").textContent = clave ? "Clave guardada. Los videos se ven dentro de la app." : "Sin clave: los videos se abren en YouTube.";
+}
+q("#formYoutube").addEventListener("submit", async e => {
+  e.preventDefault();
+  const clave = e.target.clave.value.trim();
+  if (clave && !/^[A-Za-z0-9_\-]{30,60}$/.test(clave)) return toast("Esa clave no parece válida. Empieza con AIza…");
+  await guardarClave(clave);
+  pintarClave();
+  if (!clave) return toast("Clave quitada");
+  try { await buscarVideos("guiada", clave, true); toast("Clave guardada y funcionando"); }
+  catch (err) { toast(err.message); }
+});
+q("#quitarClave").addEventListener("click", async () => { await guardarClave(""); pintarClave(); toast("Clave quitada"); });
+document.addEventListener("click", e => {
+  const b = e.target.closest(".ver-pass"); if (!b) return;
+  const i = b.previousElementSibling; const ver = i.type === "password";
+  i.type = ver ? "text" : "password"; b.textContent = ver ? "Ocultar" : "Ver";
 });
 
 // ----- PIN, respaldo y borrar -----
@@ -468,6 +581,8 @@ async function pintarAjustes() {
   const pin = await tienePin();
   q("#estadoPin").textContent = pin ? "Activado: se pide al abrir la app" : "Desactivado";
   q("#configurarPin").textContent = pin ? "Quitar PIN" : "Activar PIN";
+  pintarEstadoRecordatorio();
+  pintarClave();
 }
 q("#configurarPin").addEventListener("click", async () => {
   if (await tienePin()) {
@@ -569,6 +684,8 @@ alPausarYVolver(
     if (pausadoDesde && Date.now() - pausadoDesde > 60 * 1000 && await tienePin()) bloquear();
     pausadoDesde = null;
     await recargar(); pintarRacha();
+    reprogramar().catch(() => {});
+    if (location.hash === "#perfil") pintarEstadoRecordatorio();
   }
 );
 
@@ -576,7 +693,7 @@ alPausarYVolver(
 alBotonAtras(() => {
   if (!q("#bloqueo").classList.contains("oculto")) { if (modoPin !== "abrir") q("#bloqueo").classList.add("oculto"); return; }
   const m = modalAbierto();
-  if (m) { m.id === "modalRespira" ? cerrarRespira() : cerrarModal("#" + m.id); return; }
+  if (m) { m.id === "modalRespira" ? cerrarRespira() : m.id === "modalVideo" ? cerrarVideo() : cerrarModal("#" + m.id); return; }
   const actual = location.hash.slice(1) || "inicio";
   if (actual !== "inicio") irA("inicio"); else salirDeApp();
 });

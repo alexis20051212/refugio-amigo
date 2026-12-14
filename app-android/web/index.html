@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#FBF7F4">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://localhost capacitor: https:; media-src 'self' blob:; object-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.ytimg.com; font-src 'self'; connect-src 'self' https://localhost capacitor: https://www.googleapis.com; frame-src https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self' blob:; object-src 'none'">
   <title>Refugio Amigo</title>
   <link rel="stylesheet" href="css/styles.css">
   <link rel="stylesheet" href="css/app.css">
@@ -124,6 +124,13 @@
 
     <!-- ======================= CALMA ======================= -->
     <section class="pantalla" data-pantalla="calma" hidden>
+      <div class="card-suave bloque">
+        <h2>Videos para meditar</h2>
+        <div class="guia-chips" id="temasVideo"></div>
+        <p class="texto-suave" id="avisoVideos"></p>
+        <div class="videos-grid" id="videosGrid"></div>
+      </div>
+
       <div class="card-suave bloque">
         <h2>Sonidos para relajarte</h2>
         <p class="texto-suave">Se generan en tu celular: funcionan sin internet. Puedes combinar varios.</p>
@@ -319,6 +326,27 @@
           <label class="hora-campo">A las <input type="time" name="hora" value="20:00" required></label>
           <button type="submit" class="btn btn-principal">Guardar</button>
         </form>
+        <div class="estado-recordatorio" id="estadoRecordatorio"></div>
+        <div class="fila-botones izquierda">
+          <button class="btn btn-suave" id="probarNotificacion">Probar notificación</button>
+          <button class="btn btn-suave oculto" id="permitirExactas">Permitir alarmas exactas</button>
+        </div>
+      </div>
+
+      <div class="card-suave bloque">
+        <h2>Videos de YouTube</h2>
+        <p class="texto-suave">Pega tu clave de YouTube Data API v3 para buscar y ver videos dentro de la app. Se guarda solo en este celular. Sin clave, los videos se abren en la app de YouTube.</p>
+        <form id="formYoutube" class="clave-form">
+          <span class="campo-pass">
+            <input type="password" name="clave" placeholder="AIza..." autocomplete="off" spellcheck="false" aria-label="Clave de YouTube">
+            <button type="button" class="ver-pass" aria-label="Mostrar clave">Ver</button>
+          </span>
+          <div class="fila-botones izquierda">
+            <button type="submit" class="btn btn-principal">Guardar clave</button>
+            <button type="button" class="btn btn-suave" id="quitarClave">Quitar</button>
+          </div>
+          <p class="texto-suave" id="estadoClave"></p>
+        </form>
       </div>
 
       <div class="card-suave bloque">
@@ -412,6 +440,17 @@
       </div>
       <p id="tiempoModal">60 s</p>
       <button class="btn btn-suave" id="cerrarModal">Cerrar</button>
+    </div>
+  </div>
+
+  <div class="modal oculto" id="modalVideo">
+    <div class="modal-caja video-caja">
+      <div class="video-marco"><iframe id="iframeVideo" title="Video de meditación" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+      <p class="texto-suave pequeno-centro">¿No se reproduce? Ábrelo en YouTube.</p>
+      <div class="fila-botones centro-botones">
+        <a class="btn btn-suave" id="abrirEnYoutube" href="#">Abrir en YouTube</a>
+        <button class="btn btn-principal" id="cerrarVideo">Cerrar</button>
+      </div>
     </div>
   </div>
 

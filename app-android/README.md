@@ -11,6 +11,10 @@ App de Android hecha con **Capacitor 9**. **Funciona sola en el celular:** no ne
   - Botón "Soltar".
 - **Cosas buenas:** 3 cosas buenas de hoy. En un día difícil la app te recuerda algo bueno que escribiste antes.
 - **Calma:**
+  - **Videos para meditar** de YouTube, por tema: guiada, respiración, ansiedad, dormir, música y naturaleza.
+    - Con tu clave de YouTube (se pega en Perfil y se guarda solo en el celular), se buscan y se ven dentro de la app.
+    - Sin clave, se abren en la app de YouTube.
+    - Necesitan internet.
   - Mezclador de sonidos (lluvia, olas, viento, cuenco, ruido marrón, melodía) generados en el celular, con temporizador.
   - Técnica 5-4-3-2-1.
   - Guía de emociones y botón para llamar a la Línea de la Vida.
@@ -21,6 +25,16 @@ App de Android hecha con **Capacitor 9**. **Funciona sola en el celular:** no ne
   - Distribución de emociones y calendario con el detalle de cada día.
   - **PDF del mes:** se crea en el celular y se comparte o guarda.
 - **Recordatorio diario** con **notificación nativa de Android**: solo llega los días en que todavía no registras tu emoción.
+  - Usa un canal de notificaciones propio con prioridad alta.
+  - Pide el permiso "Alarmas y recordatorios" (Android 12+) para que llegue a la hora exacta.
+  - Muestra cuándo llega el siguiente y si falta algún permiso.
+  - Tiene un botón **Probar notificación**, que la manda en 5 segundos.
+
+### Si el recordatorio no llega
+1. Toca **Probar notificación** en Perfil. Si no aparece, las notificaciones están bloqueadas: Ajustes del celular → Apps → Refugio Amigo → Notificaciones.
+2. Si aparece un aviso sobre alarmas exactas, toca **Permitir alarmas exactas** y activa el permiso.
+3. En Xiaomi, Huawei, Oppo o Samsung, quita la optimización de batería: Ajustes → Batería → Refugio Amigo → **Sin restricciones**. Si no, el sistema puede cancelar las notificaciones programadas.
+4. Recuerda: si ese día ya registraste tu emoción, el recordatorio de hoy no se envía.
 - **Privacidad:**
   - Todo se guarda solo en el celular.
   - **PIN** opcional para abrir la app. Se pide al abrirla y al volver después de 1 minuto.
