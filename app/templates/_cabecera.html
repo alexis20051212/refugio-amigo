@@ -4,7 +4,7 @@
   </div>
 
   <header class="topbar">
-    <a href="{{ url_for('paginas.inicio') }}" class="logo"><span class="logo-punto"></span>Refugio Amigo</a>
+    <a href="{{ url_for('paginas.inicio') }}" class="logo">{% include '_logo.html' %}Refugio Amigo</a>
     <div class="topbar-acciones">
       {% include '_boton_tema.html' %}
       <button class="menu-btn" id="menuBtn" aria-label="Abrir menú"><span></span><span></span><span></span></button>

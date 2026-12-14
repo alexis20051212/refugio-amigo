@@ -1,7 +1,7 @@
 // Construye la app en www/:
 //  1. Copia las pantallas (web/) y lo que comparte con la página web (estilos, fuentes, juegos, sonidos).
 //  2. Empaqueta el código de la app (src/) con esbuild.
-import { cpSync, mkdirSync, rmSync, existsSync } from "node:fs";
+import { cpSync, mkdirSync, rmSync, existsSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
@@ -26,8 +26,23 @@ copiar("js/tema.js", "js/tema.js");
 copiar("js/comun.js", "js/comun.js");
 copiar("js/audio.js", "js/audio.js");
 copiar("js/juegos.js", "js/juegos.js");
+copiar("js/jardin.js", "js/jardin.js");
+copiar("js/rueda.js", "js/rueda.js");
+copiar("img/logo-128.png", "img/logo-128.png");
+copiar("img/logo-512.png", "img/logo.png");
 copiar("vendor/chart.umd.js", "js/chart.umd.js");
 copiar("icons/icono-512.png", "img/icono.png");
+
+// Las pantallas de juegos y la rueda son las mismas que usa la página web
+const plantillas = join(raiz, "..", "app", "templates");
+const indice = join(www, "index.html");
+let html = readFileSync(indice, "utf8");
+for (const [marca, archivo] of [["<!--JUEGOS-->", "_juegos.html"], ["<!--RUEDA-->", "_rueda.html"]]) {
+  const parcial = readFileSync(join(plantillas, archivo), "utf8");
+  if (parcial.includes("{%") || parcial.includes("{{")) throw new Error(`${archivo} no debe usar Jinja: lo comparte la app`);
+  html = html.replace(marca, parcial);
+}
+writeFileSync(indice, html);
 
 await build({
   entryPoints: [join(raiz, "src", "main.js")],

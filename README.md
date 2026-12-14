@@ -40,13 +40,15 @@ Para correr las pruebas automáticas: `python -m pytest -v` (son 25 pruebas).
 
 ### Para relajarse
 - Videos de YouTube y Pixabay, sonidos de Freesound y un mezclador de sonidos que funciona sin internet.
-- **6 mini juegos:**
-  - Globo de respiración
-  - ¿Qué emoción es?
-  - Suelta preocupaciones
-  - Memorama
-  - **Jardín emocional:** la planta crece con cada día que registras, y sus flores toman el color de tus emociones.
-  - **Rueda de emociones:** 18 emociones específicas, como frustrado, orgulloso o nostálgico, con su definición, un ejemplo y un consejo.
+- **Juegos para relajarte** (sin puntos ni prisa, con sonidos suaves que se pueden apagar):
+  - **Estanque zen:** tocas el agua, salen ondas con notas musicales y los peces koi se acercan.
+  - **Jardín de arena:** rastrillas la arena con el dedo, pones piedras y alisas todo.
+  - **Mandala mágico:** cada trazo se repite en espejo. Se puede guardar como imagen.
+  - **Constelaciones:** unes estrellas y la app le pone nombre a tu constelación.
+  - **Linternas al cielo:** escribes un deseo o algo que quieras soltar y lo dejas volar.
+  - **Plástico de burbujas:** revientas burbujas una por una o pasando el dedo.
+  - **Tu planta:** crece con cada día que registras tus emociones.
+- **Rueda de emociones** dentro de la guía: 18 emociones específicas para aprender a ponerle nombre a lo que sientes.
 
 ### Técnico
 - **App instalable (PWA):**
@@ -124,6 +126,7 @@ refugio-amigo/
 | **Decorator** | `@login_requerido`, `@limitar()` | Agregar seguridad a una ruta sin tocar su código. |
 | **Module (JS)** | `password.js`, `pwa.js` | Encapsular el medidor de contraseñas y el recordatorio del navegador. |
 | **Observer** | eventos `racha`, `tema-cambiado` y `pendientes-enviados` | El jardín, las gráficas y el diario se actualizan solos. |
+| **Strategy (juegos)** | `juegos.js` | Cada juego tiene la misma forma; el bucle de animación solo dibuja el que está a la vista. |
 | **Outbox (bandeja de salida)** | `sinconexion.js` | Guardar en IndexedDB lo escrito sin internet y enviarlo después. |
 | **Estrategias de caché** | `sw.js` | Internet primero para datos y páginas; caché primero para archivos estáticos. |
 

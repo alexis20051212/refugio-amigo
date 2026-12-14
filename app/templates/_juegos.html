@@ -1,0 +1,70 @@
+<div class="tabs tabs-juegos" role="tablist">
+  <button class="tab activo" data-juego="estanque">Estanque zen</button>
+  <button class="tab" data-juego="arena">Jardín de arena</button>
+  <button class="tab" data-juego="mandala">Mandala</button>
+  <button class="tab" data-juego="cielo">Constelaciones</button>
+  <button class="tab" data-juego="linternas">Linternas</button>
+  <button class="tab" data-juego="burbujas">Burbujas</button>
+  <button class="tab" data-juego="jardin">Tu planta</button>
+</div>
+<div class="juegos-sonido"><button class="chip" id="sonidoJuegos" aria-pressed="true">Sonido: sí</button></div>
+
+<div class="juego card-suave activo" id="juego-estanque">
+  <p class="instruccion">Toca el agua para hacer ondas y escuchar notas suaves. Los peces se acercan a donde tocas.</p>
+  <div class="lienzo-zona"><canvas class="lienzo" id="lienzo-estanque" aria-label="Estanque con peces"></canvas></div>
+</div>
+
+<div class="juego card-suave" id="juego-arena">
+  <p class="instruccion">Desliza el dedo para rastrillar la arena. Pon piedras y crea tu propio jardín zen.</p>
+  <div class="lienzo-zona"><canvas class="lienzo" id="lienzo-arena" aria-label="Jardín de arena"></canvas></div>
+  <div class="juego-barra">
+    <button class="chip" id="arenaModo">Poner piedras</button>
+    <button class="chip" id="arenaQuitarPiedras">Quitar piedras</button>
+    <button class="chip" id="arenaAlisar">Alisar arena</button>
+  </div>
+</div>
+
+<div class="juego card-suave" id="juego-mandala">
+  <p class="instruccion">Dibuja libremente: cada trazo se repite en espejo y forma un mandala de colores.</p>
+  <div class="lienzo-zona"><canvas class="lienzo" id="lienzo-mandala" aria-label="Mandala para dibujar"></canvas></div>
+  <div class="juego-barra">
+    <button class="chip" id="mandalaSimetria">Simetría: 8</button>
+    <button class="chip" id="mandalaBorrar">Empezar de nuevo</button>
+    <button class="chip" id="mandalaGuardar">Guardar imagen</button>
+  </div>
+</div>
+
+<div class="juego card-suave" id="juego-cielo">
+  <p class="instruccion">Toca estrellas para unirlas y crea tu propia constelación. Cada estrella suena distinto.</p>
+  <div class="lienzo-zona"><canvas class="lienzo" id="lienzo-cielo" aria-label="Cielo estrellado"></canvas></div>
+  <div class="juego-barra">
+    <button class="chip" id="cieloTerminar">Ponerle nombre</button>
+    <button class="chip" id="cieloDeshacer">Deshacer</button>
+    <button class="chip" id="cieloNuevo">Cielo nuevo</button>
+    <span class="juego-dato">Constelaciones creadas: <strong id="contadorConstelaciones">0</strong></span>
+  </div>
+</div>
+
+<div class="juego card-suave" id="juego-linternas">
+  <p class="instruccion">Escribe un deseo o algo que quieras soltar y déjalo volar en una linterna. También puedes tocar el lago para soltar una.</p>
+  <div class="lienzo-zona"><canvas class="lienzo" id="lienzo-linternas" aria-label="Linternas al cielo"></canvas></div>
+  <form class="juego-barra linterna-form" id="formLinterna">
+    <input type="text" id="linternaTexto" maxlength="60" placeholder="Deseo o preocupación (opcional)" aria-label="Texto de la linterna">
+    <button class="btn btn-principal" type="submit">Soltar linterna</button>
+  </form>
+</div>
+
+<div class="juego card-suave" id="juego-burbujas">
+  <p class="instruccion">Revienta las burbujas una por una o pasando el dedo. No hay prisa.</p>
+  <div class="lienzo-zona"><canvas class="lienzo" id="lienzo-burbujas" aria-label="Plástico de burbujas"></canvas></div>
+  <div class="juego-barra">
+    <button class="chip" id="burbujasNueva">Hoja nueva</button>
+    <span class="juego-dato">Burbujas reventadas: <strong id="contadorBurbujas">0</strong></span>
+  </div>
+</div>
+
+<div class="juego card-suave" id="juego-jardin">
+  <p class="instruccion">Cada día que registras cómo te sientes, tu planta crece. Las flores toman el color de tus emociones recientes.</p>
+  <div class="jardin-zona"><svg id="jardin" viewBox="0 0 300 300" role="img" aria-label="Tu planta"></svg></div>
+  <p class="jardin-texto" id="jardinTexto"></p>
+</div>

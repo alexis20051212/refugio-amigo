@@ -194,63 +194,8 @@
     <!-- JUEGOS -->
     <section id="juegos" class="seccion">
       <h2 class="titulo">Mini juegos para tus emociones</h2>
-      <p class="desc">Juega sin presión. Cada juego te ayuda a calmarte o a reconocer lo que sientes.</p>
-      <div class="tabs" role="tablist">
-        <button class="tab activo" data-juego="respira">Respira</button>
-        <button class="tab" data-juego="adivina">¿Qué emoción es?</button>
-        <button class="tab" data-juego="burbujas">Suelta preocupaciones</button>
-        <button class="tab" data-juego="memorama">Memorama</button>
-        <button class="tab" data-juego="jardin">Jardín emocional</button>
-        <button class="tab" data-juego="rueda">Rueda de emociones</button>
-      </div>
-
-      <div class="juego card-suave activo" id="juego-respira">
-        <p class="instruccion">Inhala mientras el globo se infla, sostén el aire y exhala mientras se desinfla.</p>
-        <div class="respira-zona">
-          {{ globo('burbujaRespira', 'textoRespira', 'Toca el globo para empezar') }}
-        </div>
-        <p class="contador">Ciclos completados: <strong id="ciclos">0</strong></p>
-      </div>
-
-      <div class="juego card-suave" id="juego-adivina">
-        <p class="instruccion">Lee la situación y elige qué emoción sentiría esa persona.</p>
-        <div class="progreso"><div class="progreso-barra" id="progresoAdivina"></div></div>
-        <p class="situacion" id="situacion"></p>
-        <div class="opciones" id="opciones"></div>
-        <p class="feedback" id="feedback"></p>
-        <button class="btn btn-principal oculto" id="siguiente">Siguiente</button>
-      </div>
-
-      <div class="juego card-suave" id="juego-burbujas">
-        <p class="instruccion">Escribe una preocupación, conviértela en burbuja y tócala para dejarla ir.</p>
-        <div class="burbuja-form">
-          <input type="text" id="preocupacion" placeholder="Me preocupa..." maxlength="60">
-          <button class="btn btn-principal" id="crearBurbuja">Crear burbuja</button>
-        </div>
-        <div class="cielo" id="cielo"><p class="mensaje-cielo" id="mensajeCielo">Tus burbujas aparecerán aquí</p></div>
-      </div>
-
-      <div class="juego card-suave" id="juego-memorama">
-        <p class="instruccion">Une cada emoji con el nombre de su emoción.</p>
-        <div class="memo-info">Movimientos: <strong id="movimientos">0</strong> <button class="btn btn-suave" id="reiniciarMemo">Reiniciar</button></div>
-        <div class="memorama" id="memorama"></div>
-      </div>
-
-      <div class="juego card-suave" id="juego-jardin">
-        <p class="instruccion">Cada día que registras cómo te sientes, tu planta crece. Las flores toman el color de tus emociones recientes.</p>
-        <div class="jardin-zona"><svg id="jardin" viewBox="0 0 300 300" role="img" aria-label="Tu planta"></svg></div>
-        <p class="jardin-texto" id="jardinTexto"></p>
-      </div>
-
-      <div class="juego card-suave" id="juego-rueda">
-        <p class="instruccion">Gira la rueda y conoce emociones más específicas. Ponerle el nombre exacto a lo que sientes ayuda a manejarlo.</p>
-        <div class="rueda-zona">
-          <div class="rueda-puntero" aria-hidden="true"></div>
-          <svg id="rueda" class="rueda" viewBox="-160 -160 320 320" role="img" aria-label="Rueda de emociones"></svg>
-          <button class="btn btn-principal rueda-boton" id="girarRueda">Girar</button>
-        </div>
-        <div class="rueda-resultado oculto" id="ruedaResultado" aria-live="polite"></div>
-      </div>
+      <p class="desc">Sin puntos ni prisa: juegos para relajarte y despejar la mente.</p>
+      {% include '_juegos.html' %}
     </section>
 
     <!-- GUÍA -->
@@ -259,6 +204,7 @@
       <p class="desc">Toca una emoción para saber qué es, cómo se siente y qué puedes hacer.</p>
       <div class="guia-chips" id="guiaChips"></div>
       <div class="guia-detalle card-suave" id="guiaDetalle"></div>
+      <div class="card-suave bloque-rueda">{% include '_rueda.html' %}</div>
 
       <div class="ayuda card-suave">
         <h3>No tienes que pasarlo solo</h3>
@@ -324,6 +270,8 @@
   <script src="{{ url_for('static', filename='js/app.js') }}"></script>
   <script src="{{ url_for('static', filename='js/audio.js') }}"></script>
   <script src="{{ url_for('static', filename='js/juegos.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/jardin.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/rueda.js') }}"></script>
   <script src="{{ url_for('static', filename='js/media.js') }}"></script>
   <script src="{{ url_for('static', filename='js/pwa.js') }}"></script>
 </body>

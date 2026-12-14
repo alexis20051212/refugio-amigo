@@ -15,7 +15,12 @@ import { generarPdfMes } from "./pdf.js";
 const q = (s, c = document) => c.querySelector(s);
 const qa = (s, c = document) => [...c.querySelectorAll(s)];
 const esc = t => escaparHTML(t);
-window.EMOCIONES = EMOCIONES;          // la usa juegos.js (jardín)
+window.EMOCIONES = EMOCIONES;          // la usa jardin.js
+// El mandala se guarda con el menú de compartir de Android
+window.guardarImagenJuego = async (dataUrl, nombre) => {
+  try { await compartirArchivo(nombre, dataUrl.split(",")[1], "image/png", true); }
+  catch (e) { if (!/cancel/i.test(e?.message || "")) toast("No se pudo guardar la imagen"); }
+};
 
 let registros = [], entradas = [], gratitud = [], perfil = null;
 

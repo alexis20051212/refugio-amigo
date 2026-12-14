@@ -18,7 +18,8 @@ App de Android hecha con **Capacitor 9**. **Funciona sola en el celular:** no ne
   - Mezclador de sonidos (lluvia, olas, viento, cuenco, ruido marrón, melodía) generados en el celular, con temporizador.
   - Técnica 5-4-3-2-1.
   - Guía de emociones y botón para llamar a la Línea de la Vida.
-- **6 juegos:** globo de respiración, ¿qué emoción es?, suelta preocupaciones, memorama, jardín emocional y rueda de emociones.
+- **Juegos para relajarte:** estanque zen, jardín de arena, mandala mágico, constelaciones, linternas al cielo, plástico de burbujas y tu planta. Son los mismos archivos que usa la web (`app/templates/_juegos.html` y `app/static/js/juegos.js`).
+- **Rueda de emociones** dentro de la guía.
 - **Perfil:**
   - Foto, nombre y frase.
   - Estadísticas, racha con medallas y gráfica de ánimo (7, 30 y 90 días).
