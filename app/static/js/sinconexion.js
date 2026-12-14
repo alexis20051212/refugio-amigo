@@ -3,7 +3,7 @@
 // y se envía solo cuando vuelve la conexión. Patrón "outbox" (bandeja de salida).
 const Pendientes = (() => {
   const BD = "refugio-amigo", ALMACEN = "pendientes";
-  const RUTAS = ["/api/entradas", "/api/emociones", "/api/gratitud"];
+  const RUTAS = ["/api/entradas", "/api/emociones", "/api/gratitud", "/api/retos/hoy"];
   let enviando = false;
 
   function abrir() {

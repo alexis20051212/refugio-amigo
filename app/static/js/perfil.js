@@ -334,11 +334,65 @@ $("#exportarPdf").addEventListener("click", () => {
   toast("Preparando tu PDF…");
 });
 
+// ---------- Resumen de la semana ----------
+async function cargarSemana() {
+  try {
+    const r = await api("/api/emociones/semana");
+    const desde = fechaBonita(r.datos.desde), hasta = fechaBonita(r.datos.hasta);
+    $("#rangoSemana").textContent = `Del ${desde} al ${hasta}`;
+    $("#resumenSemana").dataset.tono = r.datos.tono;
+    $("#frasesSemana").innerHTML = r.frases.map(f => `<li>${escaparHTML(f)}</li>`).join("");
+  } catch { $("#frasesSemana").innerHTML = "<li>No se pudo calcular el resumen.</li>"; }
+}
+
+// ---------- Etiquetas y emociones ----------
+async function cargarPatrones() {
+  const caja = $("#patrones");
+  try {
+    const { patrones, minimo } = await api("/api/emociones/etiquetas");
+    if (!patrones.length) {
+      caja.innerHTML = `<p class="vacio pequeno">Usa etiquetas en tu diario (por ejemplo Escuela o Amigos).
+        Cuando tengas al menos ${minimo} notas con la misma etiqueta, aquí verás qué emociones aparecen.</p>`;
+      return;
+    }
+    caja.innerHTML = patrones.map(p => {
+      const c = EMOCIONES[p.emocion] || {};
+      return `<div class="patron" style="--c:${c.color || "var(--lavanda)"}">
+        <span class="emoji" aria-hidden="true">${c.emoji || ""}</span>
+        <div><strong>${escaparHTML(p.nombre)}</strong> <small>· ${p.notas} notas</small>
+        <p>${escaparHTML(p.frase)}</p></div>
+      </div>`;
+    }).join("");
+  } catch { caja.innerHTML = ""; }
+}
+
+// ---------- Celulares conectados ----------
+async function cargarDispositivos() {
+  const caja = $("#dispositivos");
+  try {
+    const lista = await api("/api/perfil/dispositivos");
+    caja.innerHTML = lista.length ? `<h3>Celulares conectados</h3>` + lista.map(d => `
+      <div class="dispositivo">
+        <span><strong>${escaparHTML(d.dispositivo || "Celular")}</strong>
+        <small>Conectado el ${fechaBonita(d.creado.slice(0, 10))}${d.ultimo_uso ? ` · última vez ${fechaBonita(d.ultimo_uso.slice(0, 10))}` : ""}</small></span>
+        <button type="button" class="btn btn-suave" data-id="${d.id}">Desconectar</button>
+      </div>`).join("") : "";
+    caja.querySelectorAll("button[data-id]").forEach(b => b.addEventListener("click", async () => {
+      try { await api(`/api/perfil/dispositivos/${b.dataset.id}`, { method: "DELETE" }); toast("Celular desconectado"); cargarDispositivos(); }
+      catch (e) { toast(e.message); }
+    }));
+  } catch { caja.innerHTML = ""; }
+}
+$("#copiarDireccion")?.addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText($("#direccionServidor").textContent); toast("Dirección copiada"); }
+  catch { toast("Selecciona la dirección y cópiala"); }
+});
+
 // ---------- Arranque ----------
 (async () => {
   try {
     EMOCIONES = await api("/api/emociones/catalogo");
     ETIQUETAS = await api("/api/entradas/etiquetas");
-    await Promise.all([cargarPerfil(), cargarGrafica(30), cargarMes(), cargarRachaPerfil()]);
+    await Promise.all([cargarPerfil(), cargarGrafica(30), cargarMes(), cargarRachaPerfil(), cargarSemana(), cargarPatrones(), cargarDispositivos()]);
   } catch (e) { toast(e.message); }
 })();

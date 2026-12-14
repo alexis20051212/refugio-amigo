@@ -5,7 +5,7 @@ from flask import Blueprint, jsonify, request, send_file, session
 
 from ..datos.emociones import EMOCIONES
 from ..seguridad import limitar, login_requerido, usuario_actual
-from ..servicios import emociones_service as servicio
+from ..servicios import analisis_service, emociones_service as servicio
 from ..servicios.pdf_service import generar_pdf_mes
 
 bp = Blueprint("emociones", __name__, url_prefix="/api")
@@ -42,6 +42,18 @@ def resumen():
 @login_requerido
 def tendencia():
     return jsonify(servicio.tendencia(session["uid"], request.args.get("dias", 30)))
+
+
+@bp.get("/emociones/semana")
+@login_requerido
+def semana():
+    return jsonify(analisis_service.resumen_usuario(session["uid"]))
+
+
+@bp.get("/emociones/etiquetas")
+@login_requerido
+def etiquetas():
+    return jsonify(analisis_service.etiquetas_usuario(session["uid"]))
 
 
 @bp.get("/historial")

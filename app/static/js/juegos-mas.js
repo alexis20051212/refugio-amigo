@@ -57,6 +57,7 @@
       gotas = [];
     }
     function limpiar(a, b, ancho) {
+      if (!niebla) return;                    // todavía no se acomoda el lienzo
       const x = niebla.x;
       x.globalCompositeOperation = "destination-out";
       x.strokeStyle = "#000"; x.lineWidth = ancho; x.lineCap = "round";
@@ -496,10 +497,11 @@
       return { gap, tam, x0: (l.w - (tam * cols + gap * (cols - 1))) / 2, y0: (l.h - (tam * filas + gap * (filas - 1))) / 2 };
     }
     l.c.addEventListener("pointerdown", e => {
-      if (listo) return;
+      if (listo || !l.w) return;
+      if (!fichas.length) nuevo();
       const p = punto(e, l.c), k = caja();
       const c = Math.floor((p.x - k.x0) / (k.tam + k.gap)), f = Math.floor((p.y - k.y0) / (k.tam + k.gap));
-      if (c < 0 || c >= cols || f < 0 || f >= filas) return;
+      if (!Number.isFinite(c) || !Number.isFinite(f) || c < 0 || c >= cols || f < 0 || f >= filas) return;
       const i = f * cols + c;
       if (fichas[i].fija) return;
       if (sel < 0) { sel = i; Sonido.tono(notaPorPosicion(i, fichas.length), 1, 0.06); return; }
@@ -697,6 +699,7 @@
     const nuevaOla = t => { ola = { inicio: t, alcance: azar(0.35, 0.8), dur: azar(8000, 11000) }; mojado = 0; };
     function alAjustar() { surcos = capa(l); }
     function trazo(a, b) {
+      if (!surcos) return;
       const x = surcos.x; x.lineCap = "round"; x.lineJoin = "round";
       x.strokeStyle = "rgba(140,105,65,.55)"; x.lineWidth = 7;
       x.beginPath(); x.moveTo(a.x, a.y); x.lineTo(b.x + 0.01, b.y); x.stroke();
@@ -769,7 +772,7 @@
       if (bloqueo || !cartas.length) return;
       const p = punto(e, l.c), k = caja();
       const c = Math.floor((p.x - k.x0) / (k.tam + k.gap)), f = Math.floor((p.y - k.y0) / (k.tam + k.gap));
-      if (c < 0 || c >= k.cols || f < 0 || f >= k.filas) return;
+      if (!Number.isFinite(c) || !Number.isFinite(f) || c < 0 || c >= k.cols || f < 0 || f >= k.filas) return;
       const carta = cartas[f * k.cols + c];
       if (!carta || carta.abierta || carta.hecha) return;
       carta.abierta = true; abiertas.push(carta);

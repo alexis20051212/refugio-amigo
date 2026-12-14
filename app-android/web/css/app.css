@@ -16,7 +16,7 @@ body.app { padding-bottom: calc(78px + env(safe-area-inset-bottom)); -webkit-tap
 .app-hero .saludo { font-size: 1.15rem; margin: 0; }
 .app-hero .frase-amiga { width: 100%; margin: 4px 0; }
 .racha-badge { border: none; font: inherit; cursor: pointer; }
-.ancho-completo { display: grid; grid-template-columns: 1fr 1fr; }
+.ancho-completo { display: grid; grid-template-columns: repeat(3, 1fr); }
 .ancho-completo button { padding: 10px; }
 
 /* Barra de pestañas inferior */
@@ -97,3 +97,16 @@ nav.barra-tabs {
 .app .lienzo-zona { height: min(58vh, 460px); }
 .app .tabs-juegos .tab { font-size: .78rem; padding: 8px 6px; }
 .app .rueda-bloque { margin-top: 18px; }
+
+/* ---------- Reto, cartas y sincronización ---------- */
+.app .reto-card { margin-top: 16px; }
+.app .reto-texto { font-size: 1.15rem; }
+.app .cartas-lista { margin-top: 12px; }
+.sync-form { display: grid; gap: 12px; margin-top: 12px; }
+.sync-form label { display: grid; gap: 6px; font-weight: 700; font-size: .9rem; }
+.sync-form input { width: 100%; border: 1px solid var(--borde); border-radius: 16px; padding: 12px 16px; font: inherit; font-weight: 400; background: var(--superficie); color: var(--texto); }
+#estadoSync p { line-height: 1.6; margin: 10px 0; }
+.barra-tabs button { position: relative; }
+.barra-tabs button.con-aviso::after { content: ""; position: absolute; top: 6px; right: calc(50% - 16px); width: 9px; height: 9px; border-radius: 50%; background: #E07A6B; box-shadow: 0 0 0 2px var(--superficie); }
+.segmentado:has([data-sub]) { display: grid; grid-template-columns: repeat(3, 1fr); }
+.segmentado:has([data-sub]) button { padding: 8px 6px; text-align: center; }

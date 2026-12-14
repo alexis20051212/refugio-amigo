@@ -55,12 +55,14 @@ function fechaBonita(iso) {
 
 // Menú del celular
 $("#menuBtn")?.addEventListener("click", () => {
-  $("#nav").classList.toggle("abierto");
-  $("#menuBtn").classList.toggle("abierto");
+  const abierto = $("#nav").classList.toggle("abierto");
+  $("#menuBtn").classList.toggle("abierto", abierto);
+  $("#menuBtn").setAttribute("aria-expanded", String(abierto));
 });
 $$("#nav a").forEach(a => a.addEventListener("click", () => {
   $("#nav").classList.remove("abierto");
   $("#menuBtn")?.classList.remove("abierto");
+  $("#menuBtn")?.setAttribute("aria-expanded", "false");
 }));
 
 // Ciclo de respiración 4 s inhala · 4 s sostén · 6 s exhala
@@ -96,3 +98,25 @@ function cicloRespiracion(burbuja, texto, alTerminarCiclo) {
     objetivo.style.transform = "";
   };
 }
+
+// Accesibilidad de las ventanas (modales): al abrir, el foco del teclado entra en la ventana;
+// al cerrar, regresa a donde estaba. Así quien usa teclado o lector de pantalla no se pierde.
+(() => {
+  const anterior = new WeakMap();
+  const ENFOCABLE = 'button:not([disabled]), [href], input:not([disabled]), select, textarea, [tabindex]:not([tabindex="-1"])';
+  const observador = new MutationObserver(cambios => cambios.forEach(({ target: m }) => {
+    const visible = !m.classList.contains("oculto");
+    if (visible && !anterior.has(m)) {
+      anterior.set(m, document.activeElement);
+      setTimeout(() => m.querySelector(ENFOCABLE)?.focus({ preventScroll: true }), 60);
+    } else if (!visible && anterior.has(m)) {
+      const previo = anterior.get(m);
+      anterior.delete(m);
+      if (m.contains(document.activeElement) || document.activeElement === document.body) {
+        const destino = previo && previo !== document.body && document.contains(previo) ? previo : document.getElementById("contenido");
+        destino?.focus({ preventScroll: true });
+      }
+    }
+  }));
+  document.querySelectorAll(".modal").forEach(m => observador.observe(m, { attributes: true, attributeFilter: ["class"] }));
+})();

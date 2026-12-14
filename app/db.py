@@ -45,14 +45,20 @@ CREATE TABLE IF NOT EXISTS entradas (
     texto TEXT NOT NULL,
     emocion TEXT,
     etiquetas TEXT NOT NULL DEFAULT '',         -- ej. "escuela,amigos"
-    fecha TEXT NOT NULL
+    fecha TEXT NOT NULL,
+    uuid TEXT,                                  -- identificador para sincronizar con la app
+    actualizado TEXT NOT NULL DEFAULT '',       -- cuándo se cambió (gana el cambio más nuevo)
+    servidor TEXT NOT NULL DEFAULT ''           -- cuándo lo guardó el servidor (para saber qué mandar)
 );
 CREATE TABLE IF NOT EXISTS registros (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     usuario_id INTEGER NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE,
     emocion TEXT NOT NULL,
     intensidad INTEGER NOT NULL,
-    fecha TEXT NOT NULL
+    fecha TEXT NOT NULL,
+    uuid TEXT,
+    actualizado TEXT NOT NULL DEFAULT '',
+    servidor TEXT NOT NULL DEFAULT ''
 );
 CREATE TABLE IF NOT EXISTS gratitud (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -61,11 +67,57 @@ CREATE TABLE IF NOT EXISTS gratitud (
     cosa1 TEXT NOT NULL DEFAULT '',
     cosa2 TEXT NOT NULL DEFAULT '',
     cosa3 TEXT NOT NULL DEFAULT '',
+    actualizado TEXT NOT NULL DEFAULT '',
+    servidor TEXT NOT NULL DEFAULT '',
     UNIQUE(usuario_id, dia)
+);
+CREATE TABLE IF NOT EXISTS retos (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    usuario_id INTEGER NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE,
+    dia TEXT NOT NULL,
+    reto TEXT NOT NULL,                         -- id del reto (ver datos/emociones.py)
+    cumplido INTEGER NOT NULL DEFAULT 0,
+    cambios INTEGER NOT NULL DEFAULT 0,         -- cuántas veces pidió otro reto ese día
+    actualizado TEXT NOT NULL DEFAULT '',
+    servidor TEXT NOT NULL DEFAULT '',
+    UNIQUE(usuario_id, dia)
+);
+CREATE TABLE IF NOT EXISTS cartas (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    usuario_id INTEGER NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE,
+    uuid TEXT NOT NULL,
+    texto TEXT NOT NULL,
+    creada TEXT NOT NULL,
+    abrir TEXT NOT NULL,                        -- AAAA-MM-DD: antes de ese día no se muestra el texto
+    leida INTEGER NOT NULL DEFAULT 0,
+    avisada INTEGER NOT NULL DEFAULT 0,         -- ya se mandó el correo de "tu carta está lista"
+    actualizado TEXT NOT NULL DEFAULT '',
+    servidor TEXT NOT NULL DEFAULT ''
+);
+CREATE TABLE IF NOT EXISTS tokens_api (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    usuario_id INTEGER NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE,
+    token_hash TEXT NOT NULL UNIQUE,            -- token de la app para sincronizar (solo el hash)
+    dispositivo TEXT NOT NULL DEFAULT '',
+    creado TEXT NOT NULL,
+    ultimo_uso TEXT
+);
+CREATE TABLE IF NOT EXISTS borrados (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    usuario_id INTEGER NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE,
+    tipo TEXT NOT NULL,
+    clave TEXT NOT NULL,
+    fecha TEXT NOT NULL,
+    servidor TEXT NOT NULL,
+    UNIQUE(usuario_id, tipo, clave)
 );
 CREATE INDEX IF NOT EXISTS idx_entradas_usuario ON entradas(usuario_id, fecha);
 CREATE INDEX IF NOT EXISTS idx_registros_usuario ON registros(usuario_id, fecha);
 CREATE INDEX IF NOT EXISTS idx_gratitud_usuario ON gratitud(usuario_id, dia);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_registros_uuid ON registros(usuario_id, uuid);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_entradas_uuid ON entradas(usuario_id, uuid);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_cartas_uuid ON cartas(usuario_id, uuid);
+CREATE INDEX IF NOT EXISTS idx_cartas_abrir ON cartas(abrir, avisada);
 """
 
 # (tabla, columna, definición, SQL extra que se ejecuta solo si la columna era nueva)
@@ -76,6 +128,15 @@ MIGRACIONES = [
     ("usuarios", "recordatorio_hora", "TEXT NOT NULL DEFAULT '20:00'", None),
     ("usuarios", "ultimo_recordatorio", "TEXT", None),
     ("entradas", "etiquetas", "TEXT NOT NULL DEFAULT ''", None),
+    # Sincronización con la app: a lo que ya existía se le da un identificador único
+    ("registros", "uuid", "TEXT", "UPDATE registros SET uuid = lower(hex(randomblob(16))) WHERE uuid IS NULL"),
+    ("registros", "actualizado", "TEXT NOT NULL DEFAULT ''", "UPDATE registros SET actualizado = fecha || ':00'"),
+    ("registros", "servidor", "TEXT NOT NULL DEFAULT ''", None),
+    ("entradas", "uuid", "TEXT", "UPDATE entradas SET uuid = lower(hex(randomblob(16))) WHERE uuid IS NULL"),
+    ("entradas", "actualizado", "TEXT NOT NULL DEFAULT ''", "UPDATE entradas SET actualizado = fecha || ':00'"),
+    ("entradas", "servidor", "TEXT NOT NULL DEFAULT ''", None),
+    ("gratitud", "actualizado", "TEXT NOT NULL DEFAULT ''", "UPDATE gratitud SET actualizado = dia || ' 00:00:00'"),
+    ("gratitud", "servidor", "TEXT NOT NULL DEFAULT ''", None),
 ]
 
 
@@ -101,8 +162,10 @@ def cerrar_db(_=None):
         db.close()
 
 
-def _migrar(db):
+def _migrar(db, tablas):
     for tabla, columna, definicion, extra in MIGRACIONES:
+        if tabla not in tablas:
+            continue
         existentes = {f["name"] for f in db.execute(f"PRAGMA table_info({tabla})")}
         if columna not in existentes:
             db.execute(f"ALTER TABLE {tabla} ADD COLUMN {columna} {definicion}")
@@ -117,7 +180,7 @@ def init_db(app):
         # Primero se migran las tablas viejas y después se crea lo que falte
         tablas = {f["name"] for f in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
         if "usuarios" in tablas:
-            _migrar(db)
+            _migrar(db, tablas)
         db.executescript(ESQUEMA)
         db.commit()
     finally:

@@ -59,8 +59,9 @@ def create_app(entorno=None, **extra):
     app.jinja_env.globals["estatico"] = _url_estatica(app)
 
     # Blueprints: cada módulo maneja una parte de la app
-    from .rutas import admin, auth, diario, emociones, gratitud, media, paginas, perfil
-    for bp in (paginas.bp, auth.bp, diario.bp, emociones.bp, gratitud.bp, perfil.bp, media.bp, admin.bp):
+    from .rutas import admin, auth, cartas, diario, emociones, gratitud, media, paginas, perfil, retos, sync
+    for bp in (paginas.bp, auth.bp, diario.bp, emociones.bp, gratitud.bp, perfil.bp, media.bp, admin.bp,
+               retos.bp, cartas.bp, sync.bp):
         app.register_blueprint(bp)
 
     # Recordatorio diario por correo (hilo en segundo plano)

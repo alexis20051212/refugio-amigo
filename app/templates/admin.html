@@ -9,10 +9,11 @@
   {% include '_head.html' %}
 </head>
 <body data-sesion="1">
+  <a class="saltar" href="#contenido">Saltar al contenido</a>
   {% set pagina = 'admin' %}
   {% include '_cabecera.html' %}
 
-  <main class="perfil-main">
+  <main id="contenido" class="perfil-main" tabindex="-1">
     <section class="card-suave bloque">
       <h1 class="titulo">Panel de administrador</h1>
       <p class="texto-suave">Solo números generales y anónimos. Aquí nunca se ven notas, nombres ni el historial de una persona.</p>
@@ -43,7 +44,7 @@
     </section>
   </main>
 
-  <div class="toast" id="toast"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script src="{{ estatico('vendor/chart.umd.js') }}"></script>
   <script src="{{ estatico('js/comun.js') }}"></script>
   <script src="{{ estatico('js/sinconexion.js') }}"></script>

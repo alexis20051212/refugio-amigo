@@ -135,6 +135,7 @@ const ContrasenaSegura = (() => {
     const ver = input.type === "password";
     input.type = ver ? "text" : "password";
     b.textContent = ver ? "Ocultar" : "Ver";
+    b.setAttribute("aria-label", ver ? "Ocultar contraseña" : "Ver contraseña");
   }));
 
   return { conectar, generar, mostrarErrores };

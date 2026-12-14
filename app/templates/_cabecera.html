@@ -7,7 +7,7 @@
     <a href="{{ url_for('paginas.inicio') }}" class="logo">{% include '_logo.html' %}Refugio Amigo</a>
     <div class="topbar-acciones">
       {% include '_boton_tema.html' %}
-      <button class="menu-btn" id="menuBtn" aria-label="Abrir menú"><span></span><span></span><span></span></button>
+      <button class="menu-btn" id="menuBtn" aria-label="Abrir menú" aria-expanded="false" aria-controls="nav"><span></span><span></span><span></span></button>
     </div>
     <nav id="nav">
       {% if pagina == 'inicio' %}
@@ -15,6 +15,7 @@
       <a href="#sentir">¿Cómo estás?</a>
       <a href="#diario">Diario</a>
       <a href="#gratitud">Gratitud</a>
+      <a href="#cuidarte">Cuídate</a>
       <a href="#meditar">Medita</a>
       <a href="#audios">Relájate</a>
       <a href="#juegos">Juegos</a>

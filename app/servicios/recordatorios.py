@@ -59,6 +59,38 @@ def enviar_pendientes(app, ahora=None):
     return enviados
 
 
+def cartas_por_avisar(conn, hoy):
+    return conn.execute(
+        """SELECT c.id, u.nombre, u.correo FROM cartas c JOIN usuarios u ON u.id = c.usuario_id
+           WHERE c.abrir <= ? AND c.avisada = 0 AND c.leida = 0 AND u.verificado = 1""",
+        (hoy,),
+    ).fetchall()
+
+
+def avisar_cartas(app, ahora=None):
+    """Manda un correo cuando una carta al futuro ya se puede abrir (sin incluir el texto)."""
+    conn = conexion_directa(app)
+    enviados = 0
+    try:
+        hoy = (ahora or datetime.now()).date().isoformat()
+        enviador = crear_enviador(app.config)
+        for c in cartas_por_avisar(conn, hoy):
+            parrafo = "Hace un tiempo te escribiste una carta y hoy ya la puedes abrir. Te está esperando en Refugio Amigo."
+            texto = f"Hola {c['nombre']}:\n\n{parrafo}\n\n{app.config['URL_BASE']}"
+            html = plantilla_correo(c["nombre"], [parrafo], "Abrir mi carta", app.config["URL_BASE"] + "/#cuidarte")
+            try:
+                enviador.enviar(c["correo"], "Tienes una carta de tu yo del pasado", texto, html)
+                enviados += 1
+            except Exception:  # noqa: BLE001
+                log.exception("No se pudo avisar de la carta id=%s", c["id"])
+                continue
+            conn.execute("UPDATE cartas SET avisada = 1 WHERE id = ?", (c["id"],))
+            conn.commit()
+    finally:
+        conn.close()
+    return enviados
+
+
 def iniciar(app):
     """Arranca el hilo una sola vez (con el recargador de Flask solo en el proceso que atiende)."""
     global _iniciado
@@ -72,6 +104,7 @@ def iniciar(app):
         while True:
             try:
                 enviar_pendientes(app)
+                avisar_cartas(app)
             except Exception:  # noqa: BLE001
                 log.exception("Error al revisar recordatorios")
             time.sleep(60)

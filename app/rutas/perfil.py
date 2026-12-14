@@ -3,7 +3,7 @@ import re
 
 from flask import Blueprint, jsonify, request, session, url_for
 
-from ..repositorios import EntradaRepositorio, RegistroRepositorio, UsuarioRepositorio
+from ..repositorios import EntradaRepositorio, RegistroRepositorio, TokenApiRepositorio, UsuarioRepositorio
 from ..seguridad import limitar, login_requerido, usuario_actual
 from ..servicios.auth_service import ErrorServicio
 from ..servicios.fotos_service import guardar_foto
@@ -57,3 +57,17 @@ def recordatorio():
 def foto():
     nombre = guardar_foto(session["uid"], request.files.get("foto"))
     return jsonify({"ok": True, "foto": url_for("paginas.foto", nombre=nombre)})
+
+
+@bp.get("/dispositivos")
+@login_requerido
+def dispositivos():
+    """Celulares conectados para sincronizar."""
+    return jsonify([dict(f) for f in TokenApiRepositorio.lista(session["uid"])])
+
+
+@bp.delete("/dispositivos/<int:token_id>")
+@login_requerido
+def desconectar_dispositivo(token_id):
+    TokenApiRepositorio.borrar(session["uid"], token_id=token_id)
+    return jsonify({"ok": True})

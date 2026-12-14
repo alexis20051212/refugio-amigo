@@ -7,6 +7,7 @@
   {% include '_head.html' %}
 </head>
 <body>
+  <a class="saltar" href="#contenido">Saltar al contenido</a>
   {% from '_globo.html' import globo %}
   <div class="blobs" aria-hidden="true">
     <span class="blob b1"></span><span class="blob b2"></span>
@@ -17,7 +18,7 @@
     <div class="topbar-acciones">{% include '_boton_tema.html' %}</div>
   </header>
 
-  <main class="perfil-main">
+  <main id="contenido" class="perfil-main" tabindex="-1">
     <section class="card-suave bloque offline-aviso">
       <h1 class="titulo">Estás sin conexión</h1>
       <p class="texto-suave">Tu diario y tu historial necesitan internet, pero puedes respirar con el globo y escuchar sonidos relajantes. Todo esto funciona sin conexión.</p>
@@ -60,7 +61,7 @@
       <p class="texto-suave">Si sientes que no puedes más, llama a la Línea de la Vida: <strong>800 911 2000</strong> (México, gratis, 24 horas). La llamada no necesita internet.</p>
     </section>
   </main>
-  <div class="toast" id="toast"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script src="{{ estatico('js/comun.js') }}"></script>
   <script src="{{ estatico('js/audio.js') }}"></script>
   <script src="{{ estatico('js/offline.js') }}"></script>

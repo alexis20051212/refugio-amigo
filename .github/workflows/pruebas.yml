@@ -1,0 +1,46 @@
+# Corre todas las pruebas en cada cambio: las del servidor (seguridad, retos, cartas, sincronización...)
+# y las de pantallas con Playwright (registro, diario, juegos, app del celular y accesibilidad WCAG AA).
+name: Pruebas
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements-pruebas.txt
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: app-android/package-lock.json
+
+      - name: Instalar dependencias de Python
+        run: pip install -r requirements-pruebas.txt
+
+      - name: Instalar el navegador para las pruebas de pantallas
+        run: python -m playwright install --with-deps chromium
+
+      - name: Compilar la app del celular (para probarla en el navegador)
+        working-directory: app-android
+        run: |
+          npm ci
+          npm run build
+
+      - name: Correr las pruebas
+        run: python -m pytest -q -p no:logging

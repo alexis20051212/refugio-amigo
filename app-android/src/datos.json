@@ -198,5 +198,178 @@
    "nombre": "Mes de cuidado",
    "descripcion": "30 días seguidos. Eso es constancia de verdad"
   }
+ ],
+ "retos": [
+  {
+   "id": "agua",
+   "texto": "Toma 6 vasos de agua durante el día",
+   "tipo": "Cuerpo"
+  },
+  {
+   "id": "caminar",
+   "texto": "Sal a caminar 10 minutos",
+   "tipo": "Cuerpo"
+  },
+  {
+   "id": "estirar",
+   "texto": "Estira tu cuerpo 5 minutos al despertar o antes de dormir",
+   "tipo": "Cuerpo"
+  },
+  {
+   "id": "fruta",
+   "texto": "Come una fruta o verdura que te guste",
+   "tipo": "Cuerpo"
+  },
+  {
+   "id": "sol",
+   "texto": "Toma 10 minutos de sol o aire fresco",
+   "tipo": "Cuerpo"
+  },
+  {
+   "id": "bailar",
+   "texto": "Pon una canción que te guste y muévete con ella",
+   "tipo": "Cuerpo"
+  },
+  {
+   "id": "mensaje",
+   "texto": "Mándale un mensaje bonito a un amigo",
+   "tipo": "Amistad"
+  },
+  {
+   "id": "llamada",
+   "texto": "Llama o haz videollamada con alguien que extrañes",
+   "tipo": "Amistad"
+  },
+  {
+   "id": "gracias",
+   "texto": "Dale las gracias a alguien por algo concreto",
+   "tipo": "Amistad"
+  },
+  {
+   "id": "escuchar",
+   "texto": "Pregúntale a alguien cómo está y escúchalo sin prisa",
+   "tipo": "Amistad"
+  },
+  {
+   "id": "cumplido",
+   "texto": "Hazle un cumplido sincero a alguien",
+   "tipo": "Amistad"
+  },
+  {
+   "id": "recuerdo",
+   "texto": "Comparte con un amigo un recuerdo bonito que tengan juntos",
+   "tipo": "Amistad"
+  },
+  {
+   "id": "respirar",
+   "texto": "Haz el ejercicio de respiración del globo 3 veces",
+   "tipo": "Mente"
+  },
+  {
+   "id": "escribir",
+   "texto": "Escribe en tu diario cómo te fue hoy",
+   "tipo": "Mente"
+  },
+  {
+   "id": "tres_cosas",
+   "texto": "Anota 3 cosas buenas de hoy",
+   "tipo": "Mente"
+  },
+  {
+   "id": "aprender",
+   "texto": "Aprende algo nuevo, aunque sea pequeño",
+   "tipo": "Mente"
+  },
+  {
+   "id": "ordenar",
+   "texto": "Ordena un rincón de tu cuarto o tu escritorio",
+   "tipo": "Mente"
+  },
+  {
+   "id": "amable",
+   "texto": "Háblate con cariño: escribe una frase amable para ti",
+   "tipo": "Mente"
+  },
+  {
+   "id": "leer",
+   "texto": "Lee 10 páginas de algo que te guste",
+   "tipo": "Mente"
+  },
+  {
+   "id": "crear",
+   "texto": "Dibuja, escribe o crea algo solo por gusto",
+   "tipo": "Mente"
+  },
+  {
+   "id": "pantallas",
+   "texto": "Deja el celular 30 minutos antes de dormir",
+   "tipo": "Descanso"
+  },
+  {
+   "id": "pausa",
+   "texto": "Haz una pausa de 5 minutos sin hacer nada",
+   "tipo": "Descanso"
+  },
+  {
+   "id": "dormir",
+   "texto": "Duérmete a una hora tranquila esta noche",
+   "tipo": "Descanso"
+  },
+  {
+   "id": "musica",
+   "texto": "Escucha una canción tranquila con los ojos cerrados",
+   "tipo": "Descanso"
+  },
+  {
+   "id": "juego",
+   "texto": "Juega 5 minutos alguno de los juegos para relajarte",
+   "tipo": "Descanso"
+  },
+  {
+   "id": "naturaleza",
+   "texto": "Observa una planta, el cielo o un árbol por 2 minutos",
+   "tipo": "Descanso"
+  },
+  {
+   "id": "te",
+   "texto": "Prepárate una bebida calientita y tómala despacio",
+   "tipo": "Descanso"
+  },
+  {
+   "id": "no",
+   "texto": "Di que no a algo que no quieras hacer, con respeto",
+   "tipo": "Mente"
+  }
+ ],
+ "medallas_retos": [
+  {
+   "retos": 1,
+   "nombre": "Primer paso",
+   "descripcion": "Cumpliste tu primer reto"
+  },
+  {
+   "retos": 7,
+   "nombre": "Una semana de cuidado",
+   "descripcion": "7 retos cumplidos"
+  },
+  {
+   "retos": 21,
+   "nombre": "Hábito en marcha",
+   "descripcion": "21 retos: ya es costumbre cuidarte"
+  },
+  {
+   "retos": 50,
+   "nombre": "Experto en cuidarte",
+   "descripcion": "50 retos cumplidos"
+  }
+ ],
+ "dias_plural": [
+  "lunes",
+  "martes",
+  "miércoles",
+  "jueves",
+  "viernes",
+  "sábados",
+  "domingos"
  ]
 }

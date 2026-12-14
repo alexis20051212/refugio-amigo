@@ -10,6 +10,9 @@ import {
 import { TEMAS, buscarVideos, leerClave, guardarClave, urlBusquedaYoutube, urlVideoYoutube, urlEmbed } from "./videos.js";
 import { tienePin, guardarPin, quitarPin, verificarPin } from "./pin.js";
 import { generarPdfMes } from "./pdf.js";
+import {
+  iniciarCuidado, pintarReto, pintarCartas, abrirCartaPorUuid, pintarAnalisis, pintarSync, sincronizarEnSilencio,
+} from "./cuidado.js";
 
 // Helpers globales que vienen de comun.js: toast, escaparHTML, fechaBonita, cicloRespiracion
 const q = (s, c = document) => c.querySelector(s);
@@ -171,7 +174,7 @@ const modalAbierto = () => qa(".modal").find(m => !m.classList.contains("oculto"
 
 // ===================== Diario =====================
 qa(".segmentado [data-sub]").forEach(b => b.addEventListener("click", () => {
-  qa(".segmentado [data-sub]").forEach(x => x.classList.toggle("activo", x === b));
+  qa(".segmentado [data-sub]").forEach(x => { x.classList.toggle("activo", x === b); x.setAttribute("aria-pressed", String(x === b)); });
   qa("[data-sub-panel]").forEach(p => (p.hidden = p.dataset.subPanel !== b.dataset.sub));
 }));
 
@@ -493,9 +496,11 @@ q("#exportarPdf").addEventListener("click", async () => {
 function pintarPerfil() {
   pintarDatosPerfil();
   pintarEstadisticas(racha(registros));
+  pintarAnalisis();
   pintarGrafica();
   pintarCalendario();
   pintarAjustes();
+  pintarSync();
 }
 
 // ----- Recordatorio (notificación local) -----
@@ -576,6 +581,7 @@ document.addEventListener("click", e => {
   const b = e.target.closest(".ver-pass"); if (!b) return;
   const i = b.previousElementSibling; const ver = i.type === "password";
   i.type = ver ? "text" : "password"; b.textContent = ver ? "Ocultar" : "Ver";
+  b.setAttribute("aria-label", ver ? "Ocultar clave" : "Ver clave");
 });
 
 // ----- PIN, respaldo y borrar -----
@@ -688,8 +694,9 @@ alPausarYVolver(
   async () => {
     if (pausadoDesde && Date.now() - pausadoDesde > 60 * 1000 && await tienePin()) bloquear();
     pausadoDesde = null;
-    await recargar(); pintarRacha();
+    await recargar(); pintarRacha(); pintarReto(); pintarCartas();
     reprogramar().catch(() => {});
+    sincronizarEnSilencio().catch(() => {});
     if (location.hash === "#perfil") pintarEstadoRecordatorio();
   }
 );
@@ -697,13 +704,24 @@ alPausarYVolver(
 // ===================== Botón atrás de Android =====================
 alBotonAtras(() => {
   if (!q("#bloqueo").classList.contains("oculto")) { if (modoPin !== "abrir") q("#bloqueo").classList.add("oculto"); return; }
+  const dialogo = document.querySelector("dialog[open]");
+  if (dialogo) { dialogo.close(); return; }
   const m = modalAbierto();
   if (m) { m.id === "modalRespira" ? cerrarRespira() : m.id === "modalVideo" ? cerrarVideo() : cerrarModal("#" + m.id); return; }
   const actual = location.hash.slice(1) || "inicio";
   if (actual !== "inicio") irA("inicio"); else salirDeApp();
 });
 
-alTocarNotificacion(() => { irA("inicio"); preguntarComoEstas(true); });
+alTocarNotificacion(e => {
+  const carta = e?.notification?.extra?.carta;
+  if (carta) {                                   // aviso de una carta al futuro
+    irA("diario");
+    document.querySelector('.segmentado [data-sub="cartas"]')?.click();
+    abrirCartaPorUuid(carta);
+    return;
+  }
+  irA("inicio"); preguntarComoEstas(true);
+});
 
 // ===================== Primer uso y arranque =====================
 q("#formBienvenida").addEventListener("submit", async e => {
@@ -718,8 +736,14 @@ q("#formBienvenida").addEventListener("submit", async e => {
 
 function refrescarTodo() {
   pintarSaludo(); pintarResumen(); pintarRacha(); pintarEntradas(); pintarGratitud();
+  pintarReto(); pintarCartas();
   if (location.hash === "#perfil") pintarPerfil();
 }
+
+iniciarCuidado({
+  datos: () => ({ registros, entradas, gratitud }),
+  alSincronizar: async () => { await recargar(); refrescarTodo(); reprogramar().catch(() => {}); },
+});
 
 (async () => {
   await recargar();
@@ -728,4 +752,5 @@ function refrescarTodo() {
   const arrancar = () => (perfil ? preguntarComoEstas() : abrirModal("#modalBienvenida"));
   if (await tienePin()) bloquear(arrancar); else arrancar();
   reprogramar().catch(() => {});
+  sincronizarEnSilencio().catch(() => {});
 })();

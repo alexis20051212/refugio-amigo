@@ -1,5 +1,8 @@
 # Refugio Amigo
 
+[![Pruebas](https://github.com/alexis20051212/refugio-amigo/actions/workflows/pruebas.yml/badge.svg)](https://github.com/alexis20051212/refugio-amigo/actions/workflows/pruebas.yml)
+[![App Android](https://github.com/alexis20051212/refugio-amigo/actions/workflows/android.yml/badge.svg)](https://github.com/alexis20051212/refugio-amigo/actions/workflows/android.yml)
+
 Página web de apoyo emocional. Sirve para escribir un diario, registrar cómo te sientes, relajarte con sonidos y videos, y aprender a manejar tus emociones.
 
 **Tecnologías:** Python (Flask + SQLite), HTML, CSS y JavaScript.
@@ -14,7 +17,13 @@ python run.py
 ```
 Abre http://127.0.0.1:5000 y crea tu cuenta.
 
-Para correr las pruebas automáticas: `python -m pytest -v` (son 25 pruebas).
+Para correr las pruebas automáticas: `python -m pytest -v`. Las pruebas de pantallas (con navegador) necesitan además:
+```bash
+pip install -r requirements-pruebas.txt
+python -m playwright install chromium
+cd app-android && npm install && npm run build && cd ..
+python -m pytest -v
+```
 
 ## Funciones
 
@@ -36,6 +45,11 @@ Para correr las pruebas automáticas: `python -m pytest -v` (son 25 pruebas).
   - Gráfica de cómo cambia tu ánimo.
   - Calendario con lo que sentiste, lo que escribiste y tus cosas buenas de cada día.
 - **Exportar a PDF:** tu historial de un mes (resumen, emociones, notas y gratitud), por ejemplo para llevarlo a tu psicólogo.
+- **Cuídate hoy:**
+  - **Reto de autocuidado diario** (tomar agua, caminar 10 minutos, mandarle un mensaje a un amigo…). Se puede cambiar 2 veces al día y da **medallas** a los 1, 7, 21 y 50 retos cumplidos.
+  - **Cartas a tu yo del futuro:** escribes una carta que solo se puede abrir en 1, 3 o 6 meses. La página no muestra el texto antes de tiempo y, cuando llega el día, te avisa por correo (sin incluir el texto).
+- **Tu semana (resumen automático):** "Esta semana tu ánimo estuvo mejor que la semana pasada", cuántos días registraste, la emoción más frecuente, qué días de la semana suelen ser más difíciles, retos cumplidos y cosas buenas.
+- **Lo que dicen tus notas:** relaciona las etiquetas del diario con tus emociones, por ejemplo "Cuando escribes sobre escuela, sueles sentirte ansioso".
 - **Modo oscuro** con los mismos colores suaves. Respeta el tema de tu dispositivo y se puede cambiar con un botón.
 
 ### Para relajarse
@@ -71,7 +85,15 @@ Para correr las pruebas automáticas: `python -m pytest -v` (son 25 pruebas).
 - **Panel de administrador** (`/admin`):
   - Solo con estadísticas **anónimas**: usuarios, actividad, emociones que predominan, ánimo promedio y horas de registro.
   - Nunca muestra notas ni datos de una persona.
-- **42 pruebas automáticas** (`python -m pytest -v`).
+- **Pruebas automáticas en GitHub Actions** en cada cambio:
+  - 60 pruebas del servidor (seguridad, retos, cartas, resumen, sincronización y migraciones).
+  - Una prueba que comprueba que la app del celular y la web calculan **exactamente las mismas frases** con los mismos datos.
+  - 12 pruebas de pantallas con Playwright: registro, diario, retos, cartas, perfil, los 20 juegos, la app del celular, el teclado y la accesibilidad.
+- **Accesibilidad (WCAG 2.1 AA):**
+  - Revisada con axe-core en tema claro y oscuro, sin errores.
+  - Contraste de colores de 4.5:1 o más.
+  - Etiquetas para lectores de pantalla y enlace "Saltar al contenido".
+  - Contorno visible al navegar con el teclado. Las ventanas reciben el foco al abrirse y lo devuelven al cerrarse.
 
 ### Funciona sin internet
 - La página y la app instalable abren **sin conexión** con la última copia de tus datos.
@@ -83,6 +105,12 @@ Para correr las pruebas automáticas: `python -m pytest -v` (son 25 pruebas).
 
 ### App nativa para Android
 Está en la carpeta [`app-android/`](app-android/README.md), hecha con Capacitor. **Funciona sola en el celular**: no necesita este servidor, ni túnel, ni internet. Sus datos se guardan en el teléfono, el recordatorio es una notificación nativa, el PDF se crea en el celular, y tiene PIN y respaldo. GitHub compila el **APK automáticamente** y lo publica en **Releases**.
+
+**Sincronización opcional con la cuenta web:** en la app, en *Perfil → Sincronizar con mi cuenta*, escribe la dirección de la página (con https, por ejemplo la del túnel), tu correo y tu contraseña. Desde ese momento, el diario, las emociones, las cosas buenas, los retos y las cartas son los mismos en el celular y en la web:
+- Se sincroniza al abrir la app, al volver a ella y unos segundos después de cada cambio.
+- Si algo se cambió en los dos lados, gana el cambio más reciente.
+- Lo que borras en un lado se borra en el otro.
+- En la web, en tu perfil, ves los celulares conectados y puedes desconectarlos.
 
 ### Configuración nueva en `.env`
 | Variable | Para qué |
@@ -216,6 +244,13 @@ Sin SMTP configurado, el enlace aparece en la terminal, lo cual es útil para pr
   - Lo escrito sin internet se envía con un token CSRF nuevo.
   - El servidor solo acepta fechas de los últimos 7 días y nunca del futuro.
 - **PDF:** el texto del usuario se escapa antes de ponerlo en el documento.
+- **Sincronización con la app:**
+  - La app recibe un **token** al conectarse. El servidor guarda solo su hash y la contraseña nunca se guarda en el celular.
+  - El token va en la cabecera `Authorization: Bearer` (no usa la cookie). Por eso esas rutas no necesitan CSRF, y CORS solo permite el origen de la app.
+  - Todo lo que manda la app se valida (emociones, etiquetas, tamaños, fechas e identificadores), y los nombres de tablas nunca salen de lo que manda la app.
+  - Un reloj adelantado no puede "ganar" siempre: las fechas del futuro se recortan a la hora actual.
+  - **Cambiar la contraseña desconecta todos los celulares.**
+- **Cartas al futuro:** la página no entrega el texto antes del día elegido (solo la app conectada de la misma persona lo recibe, para poder abrirla sin internet ese día), y el correo de aviso no lo incluye.
 - **Registro de eventos de seguridad:**
   - Se anotan los intentos fallidos, los bloqueos y las recuperaciones.
   - Nunca se anotan contraseñas.

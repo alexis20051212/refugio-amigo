@@ -8,11 +8,12 @@
   {% include '_head.html' %}
 </head>
 <body data-nombre="{{ usuario.nombre }}" data-sesion="1">
+  <a class="saltar" href="#contenido">Saltar al contenido</a>
   {% set pagina = 'inicio' %}
   {% from '_globo.html' import globo %}
   {% include '_cabecera.html' %}
 
-  <main>
+  <main id="contenido" tabindex="-1">
     <!-- INICIO -->
     <section id="inicio" class="seccion hero">
       <div class="hero-texto">
@@ -76,7 +77,7 @@
             {% endfor %}
           </div>
           <div class="diario-acciones">
-            <select id="emocionDiario">
+            <select id="emocionDiario" aria-label="Emoción de esta nota">
               <option value="">¿Qué emoción acompaña esto?</option>
               {% for clave, e in emociones.items() %}
               <option value="{{ clave }}">{{ e.emoji }} {{ e.nombre }}</option>
@@ -132,6 +133,56 @@
         </div>
       </div>
     </section>
+
+    <!-- CUÍDATE: reto del día y cartas al futuro -->
+    <section id="cuidarte" class="seccion">
+      <h2 class="titulo">Cuídate hoy</h2>
+      <p class="desc">Un pequeño reto para hoy y un espacio para escribirle a tu yo del futuro.</p>
+      <div class="cuidarte-layout">
+        <div class="card-suave reto-card" id="retoCard">
+          <div class="reto-cabecera">
+            <span class="chip-tipo" id="retoTipo">Reto</span>
+            <span class="reto-total" id="retoTotal"></span>
+          </div>
+          <h3>Reto de hoy</h3>
+          <p class="reto-texto" id="retoTexto" aria-live="polite">Cargando tu reto…</p>
+          <div class="fila-botones reto-botones">
+            <button type="button" class="btn btn-suave" id="retoCambiar">Otro reto</button>
+            <button type="button" class="btn btn-principal" id="retoCumplir" aria-pressed="false">¡Lo cumplí!</button>
+          </div>
+          <p class="texto-suave reto-siguiente" id="retoSiguiente"></p>
+          <div class="medallas medallas-retos" id="medallasRetos"></div>
+        </div>
+
+        <div class="card-suave cartas-card">
+          <h3>Carta a tu yo del futuro</h3>
+          <p class="texto-suave">Escribe cómo estás, qué esperas o qué quieres recordarte. Solo podrás leerla cuando llegue el día.</p>
+          <p class="carta-aviso oculto" id="cartaAviso" role="status"></p>
+          <form id="formCarta" class="carta-form">
+            <label for="cartaTexto" class="solo-lector">Tu carta</label>
+            <textarea id="cartaTexto" maxlength="5000" placeholder="Querido yo del futuro..."></textarea>
+            <fieldset class="carta-plazo">
+              <legend>¿Cuándo se podrá abrir?</legend>
+              <label><input type="radio" name="meses" value="1"> En 1 mes</label>
+              <label><input type="radio" name="meses" value="3" checked> En 3 meses</label>
+              <label><input type="radio" name="meses" value="6"> En 6 meses</label>
+            </fieldset>
+            <button class="btn btn-principal" type="submit">Guardar carta</button>
+          </form>
+          <div class="cartas-lista" id="listaCartas"></div>
+        </div>
+      </div>
+    </section>
+
+    <dialog class="dialogo-carta" id="dialogoCarta" aria-labelledby="tituloCarta">
+      <h3 id="tituloCarta">Una carta de tu yo del pasado</h3>
+      <p class="texto-suave" id="fechaCarta"></p>
+      <div class="carta-texto" id="textoCarta"></div>
+      <div class="fila-botones">
+        <button type="button" class="btn btn-suave" id="borrarCarta">Borrar carta</button>
+        <button type="button" class="btn btn-principal" id="cerrarCarta">Cerrar</button>
+      </div>
+    </dialog>
 
     <!-- MEDITAR: YouTube + Pixabay -->
     <section id="meditar" class="seccion">
@@ -217,7 +268,7 @@
   <footer>Refugio Amigo · Hecho con calma</footer>
 
   <!-- Pregunta diaria: ¿cómo te sientes hoy? -->
-  <div class="modal oculto" id="modalCheckin" role="dialog" aria-labelledby="tituloCheckin">
+  <div class="modal oculto" id="modalCheckin" role="dialog" aria-modal="true" aria-labelledby="tituloCheckin">
     <div class="modal-caja checkin">
       <p class="saludo">Hola, {{ usuario.nombre }}</p>
       <h2 id="tituloCheckin">¿Cómo te sientes hoy?</h2>
@@ -240,7 +291,7 @@
     </div>
   </div>
 
-  <div class="modal oculto" id="modalRespira">
+  <div class="modal oculto" id="modalRespira" role="dialog" aria-modal="true" aria-label="Respira un minuto">
     <div class="modal-caja modal-globo">
       {{ globo('burbujaModal', 'textoModal', 'Inhala', 'grande') }}
       <p id="tiempoModal">60 s</p>
@@ -248,7 +299,7 @@
     </div>
   </div>
 
-  <div class="modal oculto" id="modalVideo">
+  <div class="modal oculto" id="modalVideo" role="dialog" aria-modal="true" aria-label="Video">
     <div class="modal-caja video-caja">
       <div class="video-marco"><iframe id="iframeVideo" title="Video de meditación" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>
       <button class="btn btn-suave" id="cerrarVideo">Cerrar</button>
@@ -263,11 +314,12 @@
     </div>
   </div>
 
-  <div class="toast" id="toast"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="{{ estatico('js/comun.js') }}"></script>
   <script src="{{ estatico('js/sinconexion.js') }}"></script>
   <script src="{{ estatico('js/app.js') }}"></script>
+  <script src="{{ estatico('js/cuidado.js') }}"></script>
   <script src="{{ estatico('js/audio.js') }}"></script>
   <script src="{{ estatico('js/juegos.js') }}"></script>
   <script src="{{ estatico('js/juegos-mas.js') }}"></script>

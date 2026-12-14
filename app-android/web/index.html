@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#FBF7F4">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.ytimg.com; font-src 'self'; connect-src 'self' https://localhost capacitor: https://www.googleapis.com; frame-src https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self' blob:; object-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.ytimg.com; font-src 'self'; connect-src 'self' https: capacitor:; frame-src https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self' blob:; object-src 'none'">
   <title>Refugio Amigo</title>
   <link rel="stylesheet" href="css/styles.css">
   <link rel="stylesheet" href="css/app.css">
@@ -68,13 +68,25 @@
         <h3>Tu semana emocional</h3>
         <div class="barras" id="barrasResumen"></div>
       </div>
+      <div class="card-suave reto-card" id="retoCard">
+        <div class="reto-cabecera"><span class="chip-tipo" id="retoTipo">Reto</span><span class="reto-total" id="retoTotal"></span></div>
+        <h3>Reto de hoy</h3>
+        <p class="reto-texto" id="retoTexto" aria-live="polite"></p>
+        <div class="fila-botones reto-botones">
+          <button type="button" class="btn btn-suave" id="retoCambiar">Otro reto</button>
+          <button type="button" class="btn btn-principal" id="retoCumplir" aria-pressed="false">¡Lo cumplí!</button>
+        </div>
+        <p class="texto-suave reto-siguiente" id="retoSiguiente"></p>
+        <div class="medallas medallas-retos" id="medallasRetos"></div>
+      </div>
     </section>
 
     <!-- ======================= DIARIO ======================= -->
     <section class="pantalla" data-pantalla="diario" hidden>
-      <div class="segmentado ancho-completo" role="tablist">
-        <button class="activo" data-sub="escribir">Diario</button>
-        <button data-sub="gratitud">Cosas buenas</button>
+      <div class="segmentado ancho-completo" role="group" aria-label="Secciones del diario">
+        <button class="activo" data-sub="escribir" aria-pressed="true">Diario</button>
+        <button data-sub="gratitud" aria-pressed="false">Cosas buenas</button>
+        <button data-sub="cartas" aria-pressed="false">Cartas</button>
       </div>
 
       <div class="sub" data-sub-panel="escribir">
@@ -83,7 +95,7 @@
           <textarea id="textoDiario" placeholder="Hoy me siento..." maxlength="5000"></textarea>
           <div class="etiquetas-elegir" id="etiquetasNota"></div>
           <div class="diario-acciones">
-            <select id="emocionDiario"><option value="">¿Qué emoción acompaña esto?</option></select>
+            <select id="emocionDiario" aria-label="Emoción de esta nota"><option value="">¿Qué emoción acompaña esto?</option></select>
             <button class="btn btn-suave" id="otraSugerencia">Otra idea</button>
             <button class="btn btn-suave" id="soltar">Soltar</button>
             <button class="btn btn-principal" id="guardarDiario">Guardar</button>
@@ -119,6 +131,26 @@
           <button type="button" class="btn btn-suave" id="otroRecuerdo">Otro recuerdo</button>
         </div>
         <div class="gratitud-lista" id="listaGratitud"></div>
+      </div>
+
+      <div class="sub" data-sub-panel="cartas" hidden>
+        <div class="card-suave cartas-card">
+          <h3>Carta a tu yo del futuro</h3>
+          <p class="texto-suave">Escribe cómo estás, qué esperas o qué quieres recordarte. Solo podrás leerla cuando llegue el día y te llegará una notificación.</p>
+          <p class="carta-aviso oculto" id="cartaAviso" role="status"></p>
+          <form id="formCarta" class="carta-form">
+            <label for="cartaTexto" class="solo-lector">Tu carta</label>
+            <textarea id="cartaTexto" maxlength="5000" placeholder="Querido yo del futuro..."></textarea>
+            <fieldset class="carta-plazo">
+              <legend>¿Cuándo se podrá abrir?</legend>
+              <label><input type="radio" name="meses" value="1"> En 1 mes</label>
+              <label><input type="radio" name="meses" value="3" checked> En 3 meses</label>
+              <label><input type="radio" name="meses" value="6"> En 6 meses</label>
+            </fieldset>
+            <button class="btn btn-principal" type="submit">Guardar carta</button>
+          </form>
+        </div>
+        <div class="cartas-lista" id="listaCartas"></div>
       </div>
     </section>
 
@@ -213,6 +245,18 @@
         <div class="stat card-suave"><strong id="statFrecuente">—</strong><span>emoción más frecuente</span></div>
       </div>
 
+      <div class="card-suave bloque resumen-semana" id="resumenSemana">
+        <h2>Tu semana</h2>
+        <p class="texto-suave" id="rangoSemana"></p>
+        <ul class="frases-semana" id="frasesSemana"></ul>
+      </div>
+
+      <div class="card-suave bloque">
+        <h2>Lo que dicen tus notas</h2>
+        <p class="texto-suave">Según las etiquetas que pones en tu diario (últimos 4 meses).</p>
+        <div class="patrones" id="patrones"></div>
+      </div>
+
       <div class="card-suave bloque">
         <div class="racha-cabecera">
           <div class="racha-numero"><strong id="rachaActual">0</strong><span>días seguidos</span></div>
@@ -275,7 +319,7 @@
         <form id="formYoutube" class="clave-form">
           <span class="campo-pass">
             <input type="password" name="clave" placeholder="AIza..." autocomplete="off" spellcheck="false" aria-label="Clave de YouTube">
-            <button type="button" class="ver-pass" aria-label="Mostrar clave">Ver</button>
+            <button type="button" class="ver-pass" aria-label="Ver clave">Ver</button>
           </span>
           <div class="fila-botones izquierda">
             <button type="submit" class="btn btn-principal">Guardar clave</button>
@@ -285,9 +329,28 @@
         </form>
       </div>
 
+      <div class="card-suave bloque" id="bloqueSync">
+        <h2>Sincronizar con mi cuenta</h2>
+        <p class="texto-suave">Opcional. Si también usas la página web de Refugio Amigo, conecta tu cuenta para ver el mismo diario, emociones, cosas buenas, retos y cartas en los dos lados.</p>
+        <form id="formSync" class="sync-form">
+          <label>Dirección de la página<input type="url" name="servidor" placeholder="https://tu-pagina.com" autocomplete="url" inputmode="url" spellcheck="false" required></label>
+          <label>Correo<input type="email" name="correo" autocomplete="email" required></label>
+          <label>Contraseña<input type="password" name="password" autocomplete="current-password" required></label>
+          <button type="submit" class="btn btn-principal">Conectar y sincronizar</button>
+          <p class="nota-grafica">La dirección aparece en la página web, en tu perfil, en la sección "App del celular". Tu contraseña no se guarda en el celular.</p>
+        </form>
+        <div id="estadoSync" class="oculto">
+          <p id="textoSync"></p>
+          <div class="fila-botones izquierda">
+            <button type="button" class="btn btn-principal" id="sincronizarAhora">Sincronizar ahora</button>
+            <button type="button" class="btn btn-suave" id="desconectarSync">Desconectar</button>
+          </div>
+        </div>
+      </div>
+
       <div class="card-suave bloque">
         <h2>Privacidad</h2>
-        <p class="texto-suave">Todo lo que escribes se guarda solo en este celular. Nadie más lo ve: no hay servidor ni cuenta en internet.</p>
+        <p class="texto-suave">Todo lo que escribes se guarda solo en este celular. Nadie más lo ve, a menos que tú conectes tu cuenta arriba.</p>
         <div class="ajuste-fila">
           <div><strong>PIN para abrir la app</strong><p class="texto-suave" id="estadoPin">Desactivado</p></div>
           <button class="btn btn-suave" id="configurarPin">Activar PIN</button>
@@ -319,7 +382,7 @@
   </nav>
 
   <!-- Bienvenida (primer uso) -->
-  <div class="modal oculto" id="modalBienvenida">
+  <div class="modal oculto" id="modalBienvenida" role="dialog" aria-modal="true" aria-label="Bienvenida">
     <form class="modal-caja bienvenida" id="formBienvenida">
       <img src="img/logo.png" alt="" class="icono-app">
       <h2>Bienvenido a tu refugio</h2>
@@ -342,7 +405,7 @@
   </div>
 
   <!-- Pregunta diaria -->
-  <div class="modal oculto" id="modalCheckin" role="dialog" aria-labelledby="tituloCheckin">
+  <div class="modal oculto" id="modalCheckin" role="dialog" aria-modal="true" aria-labelledby="tituloCheckin">
     <div class="modal-caja checkin">
       <p class="saludo" id="saludoCheckin">Hola</p>
       <h2 id="tituloCheckin">¿Cómo te sientes hoy?</h2>
@@ -360,7 +423,7 @@
   </div>
 
   <!-- Respirar 1 minuto -->
-  <div class="modal oculto" id="modalRespira">
+  <div class="modal oculto" id="modalRespira" role="dialog" aria-modal="true" aria-label="Respira un minuto">
     <div class="modal-caja modal-globo">
       <div class="globo grande" id="burbujaModal" role="button" tabindex="0" aria-label="Globo de respiración">
         <div class="globo-cuerpo">
@@ -379,7 +442,7 @@
     </div>
   </div>
 
-  <div class="modal oculto" id="modalVideo">
+  <div class="modal oculto" id="modalVideo" role="dialog" aria-modal="true" aria-label="Video">
     <div class="modal-caja video-caja">
       <div class="video-marco"><iframe id="iframeVideo" title="Video de meditación" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
       <p class="texto-suave pequeno-centro">¿No se reproduce? Ábrelo en YouTube.</p>
@@ -390,7 +453,17 @@
     </div>
   </div>
 
-  <div class="toast" id="toast"></div>
+  <dialog class="dialogo-carta" id="dialogoCarta" aria-labelledby="tituloCarta">
+    <h3 id="tituloCarta">Una carta de tu yo del pasado</h3>
+    <p class="texto-suave" id="fechaCarta"></p>
+    <div class="carta-texto" id="textoCarta"></div>
+    <div class="fila-botones">
+      <button type="button" class="btn btn-suave" id="borrarCarta">Borrar carta</button>
+      <button type="button" class="btn btn-principal" id="cerrarCarta">Cerrar</button>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="js/comun.js"></script>
   <script src="js/audio.js"></script>

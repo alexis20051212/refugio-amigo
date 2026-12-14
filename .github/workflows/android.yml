@@ -9,6 +9,8 @@ on:
     paths:
       - "app-android/**"
       - "app/static/**"
+      - "app/templates/_juegos.html"
+      - "app/templates/_rueda.html"
       - ".github/workflows/android.yml"
   workflow_dispatch:
 

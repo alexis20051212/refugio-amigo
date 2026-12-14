@@ -74,6 +74,28 @@ export async function programarRecordatorios({ activo, hora }, registradoHoy, pe
   return true;
 }
 
+// ---------- Aviso cuando una carta al futuro ya se puede abrir ----------
+const BASE_CARTAS = 2000, MAX_CARTAS = 50;
+export async function programarCartas(cartas, pedirPermiso = false) {
+  if (!esNativo) return;
+  const ids = Array.from({ length: MAX_CARTAS }, (_, i) => ({ id: BASE_CARTAS + i }));
+  await LocalNotifications.cancel({ notifications: ids }).catch(() => {});
+  const ahora = new Date();
+  const futuras = cartas
+    .filter(c => !c.leida)
+    .map(c => { const [a, m, d] = c.abrir.split("-").map(Number); return { c, at: new Date(a, m - 1, d, 10, 0, 0) }; })
+    .filter(x => x.at > ahora)
+    .sort((a, b) => a.at - b.at)
+    .slice(0, MAX_CARTAS);
+  if (!futuras.length || !(await permisoNotificaciones(pedirPermiso))) return;
+  await asegurarCanal();
+  await LocalNotifications.schedule({ notifications: futuras.map((x, i) => ({
+    id: BASE_CARTAS + i, title: "Tienes una carta de tu yo del pasado",
+    body: "Hoy ya puedes abrir la carta que te escribiste.", channelId: CANAL,
+    schedule: { at: x.at, allowWhileIdle: true }, autoCancel: true, extra: { carta: x.c.uuid },
+  })) });
+}
+
 // Notificación de prueba en 5 segundos (sin importar si ya registraste hoy)
 export async function probarNotificacion() {
   if (!esNativo) throw new Error("Las notificaciones solo funcionan en la app de Android");

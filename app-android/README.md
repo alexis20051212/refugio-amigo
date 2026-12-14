@@ -20,6 +20,10 @@ App de Android hecha con **Capacitor 9**. **Funciona sola en el celular:** no ne
   - Guía de emociones y botón para llamar a la Línea de la Vida.
 - **Juegos para relajarte:** 20 juegos (estanque zen, jardín de arena, mandala, constelaciones, linternas, burbujas, lluvia, carillón, luciérnagas, arena de colores, tinta, arpa, bola de nieve, ordena los colores, pompas de jabón, péndulos, espirógrafo, escribe en la arena, memoria y prado de flores) y tu planta. Son los mismos archivos que usa la web (`app/templates/_juegos.html`, `app/static/js/juegos.js` y `app/static/js/juegos-mas.js`).
 - **Rueda de emociones** dentro de la guía.
+- **Reto de autocuidado del día** en Inicio, con medallas. El reto propuesto es el mismo que en la web ese día.
+- **Cartas a tu yo del futuro** (Diario → Cartas): se abren en 1, 3 o 6 meses y llega una notificación ese día a las 10:00.
+- **Tu semana y Lo que dicen tus notas** en Perfil: el resumen automático y la relación entre etiquetas y emociones (misma lógica que la web, en `src/analisis.js`).
+- **Sincronizar con mi cuenta (opcional):** en Perfil, con la dirección https de la página, tu correo y tu contraseña. Sin conectarla, la app sigue funcionando sola (`src/sync.js`).
 - **Perfil:**
   - Foto, nombre y frase.
   - Estadísticas, racha con medallas y gráfica de ánimo (7, 30 y 90 días).
@@ -89,5 +93,5 @@ Para probarla en el navegador sin celular: `npx serve www` o abre `www/index.htm
 ## Si cambias las emociones
 Después de editar `app/datos/emociones.py`, vuelve a exportarlas desde la carpeta principal del proyecto:
 ```bash
-python -c "import json; from app.datos.emociones import EMOCIONES, ETIQUETAS, MEDALLAS; json.dump({'emociones': EMOCIONES, 'etiquetas': ETIQUETAS, 'medallas': MEDALLAS}, open('app-android/src/datos.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)"
+python exportar_datos_app.py
 ```

@@ -596,7 +596,7 @@
     requestAnimationFrame(() => { if (j.l.ajustar(true)) j.alAjustar?.(); });
   }
   document.querySelectorAll(".tab[data-juego]").forEach(tab => tab.addEventListener("click", () => {
-    document.querySelectorAll(".tab[data-juego]").forEach(t => t.classList.toggle("activo", t === tab));
+    document.querySelectorAll(".tab[data-juego]").forEach(t => { t.classList.toggle("activo", t === tab); t.setAttribute("aria-pressed", String(t === tab)); });
     document.querySelectorAll(".juego").forEach(p => p.classList.toggle("activo", p.id === "juego-" + tab.dataset.juego));
     activar(tab.dataset.juego);
     document.getElementById("juego-" + tab.dataset.juego)?.scrollIntoView({ behavior: "smooth", block: "nearest" });

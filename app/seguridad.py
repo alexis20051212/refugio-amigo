@@ -96,6 +96,8 @@ def token_csrf():
 def verificar_csrf():
     if request.method in METODOS_SEGUROS:
         return
+    if request.path.startswith("/api/sync"):
+        return       # la app usa un token Bearer, no la cookie: no hay CSRF posible
     enviado = request.headers.get("X-CSRF-Token") or request.form.get("csrf_token", "")
     esperado = session.get("csrf", "")
     if not esperado or not hmac.compare_digest(enviado, esperado):
@@ -168,7 +170,23 @@ CSP = "; ".join([
 ])
 
 
+# La app del celular corre en un WebView con su propio origen; solo ella puede llamar a /api/sync
+ORIGENES_APP = {"https://localhost", "http://localhost", "capacitor://localhost"}
+
+
+def cors_sync(resp):
+    origen = request.headers.get("Origin")
+    if request.path.startswith("/api/sync") and origen in ORIGENES_APP:
+        resp.headers["Access-Control-Allow-Origin"] = origen
+        resp.headers["Access-Control-Allow-Headers"] = "Authorization, Content-Type"
+        resp.headers["Access-Control-Allow-Methods"] = "POST, OPTIONS"
+        resp.headers["Access-Control-Max-Age"] = "600"
+        resp.headers["Vary"] = "Origin"
+    return resp
+
+
 def aplicar_cabeceras(resp):
+    cors_sync(resp)
     resp.headers["Content-Security-Policy"] = CSP
     resp.headers["X-Content-Type-Options"] = "nosniff"
     resp.headers["X-Frame-Options"] = "DENY"

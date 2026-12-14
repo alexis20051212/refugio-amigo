@@ -8,12 +8,13 @@
   {% include '_head.html' %}
 </head>
 <body class="pagina-auth">
+  <a class="saltar" href="#contenido">Saltar al contenido</a>
   <div class="tema-flotante">{% include '_boton_tema.html' %}</div>
   <div class="blobs" aria-hidden="true">
     <span class="blob b1"></span><span class="blob b2"></span>
     <span class="blob b3"></span><span class="blob b4"></span>
   </div>
-  <main class="auth-contenedor una-columna">
+  <main id="contenido" class="auth-contenedor una-columna" tabindex="-1">
     <div class="auth-tarjeta card-suave verificar-tarjeta">
       <div class="sobre" aria-hidden="true">
         <svg viewBox="0 0 120 90"><rect x="6" y="10" width="108" height="72" rx="14"/><path d="M12 18 L60 52 L108 18"/></svg>
