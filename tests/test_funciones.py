@@ -213,4 +213,4 @@ def test_token_csrf_fresco(cliente):
 def test_service_worker_no_guarda_lo_que_no_debe(cliente):
     sw = cliente.get("/sw.js").get_data(as_text=True)
     assert "/api/emociones/exportar" in sw and "/api/auth/csrf" in sw
-    assert "refugio-estaticos-v3" in sw
+    assert "refugio-estaticos-v4" in sw

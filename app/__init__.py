@@ -14,6 +14,25 @@ from .db import init_db
 from .servicios.auth_service import ErrorServicio
 
 
+def _url_estatica(app):
+    """url_for('static') con ?v=<huella>: cuando un archivo cambia, el navegador baja la versión nueva."""
+    import hashlib
+    from flask import url_for
+    huellas = {}
+
+    def estatico(nombre):
+        ruta = os.path.join(app.static_folder, nombre)
+        try:
+            marca = os.path.getmtime(ruta)
+        except OSError:
+            return url_for("static", filename=nombre)
+        if huellas.get(nombre, (None,))[0] != marca:
+            with open(ruta, "rb") as f:
+                huellas[nombre] = (marca, hashlib.sha256(f.read()).hexdigest()[:10])
+        return url_for("static", filename=nombre, v=huellas[nombre][1])
+    return estatico
+
+
 def create_app(entorno=None, **extra):
     entorno = entorno or os.getenv("ENTORNO", "desarrollo")
     app = Flask(__name__)
@@ -37,6 +56,7 @@ def create_app(entorno=None, **extra):
     app.after_request(seguridad.aplicar_cabeceras)
     app.jinja_env.globals["csrf_token"] = seguridad.token_csrf
     app.jinja_env.globals["es_admin"] = seguridad.es_admin
+    app.jinja_env.globals["estatico"] = _url_estatica(app)
 
     # Blueprints: cada módulo maneja una parte de la app
     from .rutas import admin, auth, diario, emociones, gratitud, media, paginas, perfil

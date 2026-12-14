@@ -5,7 +5,7 @@
 // - Datos (/api): internet primero; sin conexión se responde con la última copia guardada.
 // - Lo que se ESCRIBE sin conexión no pasa por aquí: lo guarda sinconexion.js y lo envía después.
 // Las copias de páginas y datos se borran al cerrar sesión.
-const ESTATICOS = "refugio-estaticos-v3";
+const ESTATICOS = "refugio-estaticos-v4";
 const PAGINAS = "refugio-paginas";
 const DATOS = "refugio-datos";
 const CACHES_VALIDAS = [ESTATICOS, PAGINAS, DATOS];
@@ -78,9 +78,16 @@ async function datos(req) {
 
 async function estaticos(req) {
   const cache = await caches.open(ESTATICOS);
-  const guardado = await cache.match(req, { ignoreSearch: true });
-  const red = fetch(req).then(r => { if (r.ok) cache.put(req, r.clone()); return r; }).catch(() => guardado);
-  return guardado || red;
+  const exacto = await cache.match(req);             // misma versión (?v=...) ya guardada
+  if (exacto) return exacto;
+  try {
+    const r = await fetch(req);
+    if (r.ok) cache.put(req, r.clone());
+    return r;
+  } catch {
+    // Sin internet: cualquier versión guardada de ese archivo
+    return (await cache.match(req, { ignoreSearch: true })) || Response.error();
+  }
 }
 
 async function fotos(req) {
