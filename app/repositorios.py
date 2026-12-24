@@ -50,8 +50,8 @@ class UsuarioRepositorio:
     def crear(nombre, correo, password_hash):
         db = get_db()
         cur = db.execute(
-            "INSERT INTO usuarios (nombre, correo, password_hash, creado) VALUES (?, ?, ?, ?)",
-            (nombre, correo, password_hash, ahora()),
+            "INSERT INTO usuarios (nombre, correo, password_hash, creado, acepto_terminos) VALUES (?, ?, ?, ?, ?)",
+            (nombre, correo, password_hash, ahora(), ahora()),
         )
         db.commit()
         return cur.lastrowid

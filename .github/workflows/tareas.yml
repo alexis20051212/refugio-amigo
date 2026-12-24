@@ -1,0 +1,29 @@
+# Despierta a la página publicada cada 15 minutos para mandar recordatorios, avisar de cartas
+# y hacer el respaldo diario (PythonAnywhere gratis no permite procesos siempre encendidos).
+# Necesita dos "secrets" del repositorio (Settings → Secrets and variables → Actions):
+#   URL_SITIO     por ejemplo https://alexis20051212.pythonanywhere.com
+#   TAREAS_TOKEN  la misma clave que pusiste en el .env del servidor
+name: Tareas programadas
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  ejecutar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Llamar a /tareas/ejecutar
+        env:
+          URL_SITIO: ${{ secrets.URL_SITIO }}
+          TAREAS_TOKEN: ${{ secrets.TAREAS_TOKEN }}
+        run: |
+          if [ -z "$URL_SITIO" ] || [ -z "$TAREAS_TOKEN" ]; then
+            echo "Faltan los secrets URL_SITIO y TAREAS_TOKEN; no hay nada que hacer todavía."
+            exit 0
+          fi
+          curl --fail-with-body -sS -m 60 -X POST -H "X-Tarea-Token: $TAREAS_TOKEN" "${URL_SITIO%/}/tareas/ejecutar"

@@ -23,7 +23,8 @@ CREATE TABLE IF NOT EXISTS usuarios (
     verificado INTEGER NOT NULL DEFAULT 0,
     recordatorio_activo INTEGER NOT NULL DEFAULT 0,
     recordatorio_hora TEXT NOT NULL DEFAULT '20:00',
-    ultimo_recordatorio TEXT
+    ultimo_recordatorio TEXT,
+    acepto_terminos TEXT                        -- cuándo aceptó el aviso de privacidad y los términos
 );
 CREATE TABLE IF NOT EXISTS tokens_recuperacion (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -122,6 +123,7 @@ CREATE INDEX IF NOT EXISTS idx_cartas_abrir ON cartas(abrir, avisada);
 
 # (tabla, columna, definición, SQL extra que se ejecuta solo si la columna era nueva)
 MIGRACIONES = [
+    ("usuarios", "acepto_terminos", "TEXT", None),
     # Las cuentas creadas antes de existir la verificación se consideran verificadas
     ("usuarios", "verificado", "INTEGER NOT NULL DEFAULT 0", "UPDATE usuarios SET verificado = 1"),
     ("usuarios", "recordatorio_activo", "INTEGER NOT NULL DEFAULT 0", None),

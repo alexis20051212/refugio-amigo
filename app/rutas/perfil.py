@@ -71,3 +71,31 @@ def dispositivos():
 def desconectar_dispositivo(token_id):
     TokenApiRepositorio.borrar(session["uid"], token_id=token_id)
     return jsonify({"ok": True})
+
+
+@bp.get("/exportar")
+@login_requerido
+@limitar(5, 300)
+def exportar():
+    from datetime import date
+    import json
+    from flask import Response
+    from ..servicios.cuenta_service import exportar as exportar_datos
+    cuerpo = json.dumps(exportar_datos(session["uid"]), ensure_ascii=False, indent=2)
+    return Response(cuerpo, mimetype="application/json", headers={
+        "Content-Disposition": f'attachment; filename="refugio-amigo-mis-datos-{date.today().isoformat()}.json"',
+        "Cache-Control": "no-store",
+    })
+
+
+@bp.delete("")
+@login_requerido
+@limitar(5, 300)
+def borrar():
+    from ..servicios.cuenta_service import borrar_cuenta
+    d = request.get_json(silent=True) or {}
+    if (d.get("confirmar") or "").strip().upper() != "BORRAR":
+        raise ErrorServicio("Escribe BORRAR para confirmar")
+    borrar_cuenta(session["uid"], d.get("password"))
+    session.clear()
+    return jsonify({"ok": True})

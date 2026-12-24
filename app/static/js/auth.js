@@ -18,6 +18,10 @@ document.querySelectorAll("[data-vista]").forEach(t => t.addEventListener("click
 document.querySelectorAll("[data-ir]").forEach(b => b.addEventListener("click", () => mostrarVista(b.dataset.ir)));
 if (location.hash === "#registro") mostrarVista("registro");
 if (location.hash === "#recuperar") mostrarVista("recuperar");
+if (new URLSearchParams(location.search).get("cuenta") === "borrada") {
+  document.getElementById("avisoCuentaBorrada")?.classList.remove("oculto");
+  history.replaceState(null, "", "/login");
+}
 
 async function post(url, datos) {
   const r = await fetch(url, {
@@ -68,8 +72,9 @@ reg.addEventListener("submit", e => {
   const error = reg.querySelector(".error");
   if (!medidor.esValida()) return ContrasenaSegura.mostrarErrores(error, "Tu contraseña todavía no cumple todas las reglas");
   if (reg.password.value !== reg.password2.value) return ContrasenaSegura.mostrarErrores(error, "Las contraseñas no coinciden");
+  if (!reg.acepta.checked) { reg.acepta.focus(); return ContrasenaSegura.mostrarErrores(error, "Acepta el aviso de privacidad y los términos para continuar"); }
   enviar(reg, "/api/auth/registro",
-    { nombre: reg.nombre.value, correo: reg.correo.value, password: reg.password.value }, entrar);
+    { nombre: reg.nombre.value, correo: reg.correo.value, password: reg.password.value, acepta: true }, entrar);
 });
 
 // ----- Recuperar contraseña -----

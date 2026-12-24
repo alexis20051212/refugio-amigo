@@ -96,8 +96,8 @@ def token_csrf():
 def verificar_csrf():
     if request.method in METODOS_SEGUROS:
         return
-    if request.path.startswith("/api/sync"):
-        return       # la app usa un token Bearer, no la cookie: no hay CSRF posible
+    if request.path.startswith(("/api/sync", "/tareas/")):
+        return       # usan un token propio (Bearer o X-Tarea-Token), no la cookie: no hay CSRF posible
     enviado = request.headers.get("X-CSRF-Token") or request.form.get("csrf_token", "")
     esperado = session.get("csrf", "")
     if not esperado or not hmac.compare_digest(enviado, esperado):

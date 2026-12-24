@@ -18,6 +18,7 @@ def crear_cuenta(pg, servidor, nombre="Alexis"):
     f.locator('[name="correo"]').fill(correo)
     f.locator('[name="password"]').fill(CONTRASENA)
     f.locator('[name="password2"]').fill(CONTRASENA)
+    f.locator('[name="acepta"]').check()
     f.locator('button[type="submit"]').click()
     pg.wait_for_url(servidor + "/")
     return correo

@@ -23,6 +23,7 @@
     </div>
 
     <div class="auth-tarjeta card-suave">
+      <p class="aviso-ok oculto" id="avisoCuentaBorrada" role="status">Tu cuenta y todos tus datos se borraron. Gracias por haber pasado por aquí. Cuídate mucho.</p>
       <div class="auth-tabs" id="authTabs" role="tablist">
         <button class="auth-tab activo" data-vista="login" role="tab">Iniciar sesión</button>
         <button class="auth-tab" data-vista="registro" role="tab">Crear cuenta</button>
@@ -58,6 +59,12 @@
         </label>
         <div class="medidor-zona" id="medidorRegistro"></div>
         <label>Repite la contraseña<input type="password" name="password2" autocomplete="new-password" maxlength="128" required></label>
+        <label class="casilla-acepto">
+          <input type="checkbox" name="acepta" required>
+          <span>He leído y acepto el <a href="/privacidad" target="_blank" rel="noopener">aviso de privacidad</a> y los
+            <a href="/terminos" target="_blank" rel="noopener">términos de uso</a>. Tengo 13 años o más y, si soy menor de edad,
+            cuento con permiso de mi mamá, papá o tutor.</span>
+        </label>
         <div class="error" aria-live="polite"></div>
         <button class="btn btn-principal ancho" type="submit">Crear mi cuenta</button>
       </form>
@@ -73,6 +80,7 @@
         <button type="button" class="enlace-boton centro" data-ir="login">Volver a iniciar sesión</button>
       </form>
     </div>
+    {% include '_pie.html' %}
   </main>
 
   <script src="{{ estatico('js/password.js') }}"></script>

@@ -14,6 +14,14 @@ from .db import init_db
 from .servicios.auth_service import ErrorServicio
 
 
+def _zona_horaria(zona):
+    """Hace que date.today() y datetime.now() usen la hora de México aunque el servidor esté en UTC."""
+    import time
+    if zona and hasattr(time, "tzset"):     # en Windows no existe; ahí ya se usa la hora de la computadora
+        os.environ["TZ"] = zona
+        time.tzset()
+
+
 def _url_estatica(app):
     """url_for('static') con ?v=<huella>: cuando un archivo cambia, el navegador baja la versión nueva."""
     import hashlib
@@ -41,6 +49,10 @@ def create_app(entorno=None, **extra):
 
     if not app.config.get("SECRET_KEY"):
         raise RuntimeError("Falta SECRET_KEY en .env (obligatoria en producción)")
+    _zona_horaria(app.config.get("ZONA_HORARIA"))
+    if app.config.get("DETRAS_DE_PROXY"):
+        from werkzeug.middleware.proxy_fix import ProxyFix
+        app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)   # IP y https reales del visitante
 
     logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(name)s] %(message)s")
     init_db(app)
@@ -59,9 +71,9 @@ def create_app(entorno=None, **extra):
     app.jinja_env.globals["estatico"] = _url_estatica(app)
 
     # Blueprints: cada módulo maneja una parte de la app
-    from .rutas import admin, auth, cartas, diario, emociones, gratitud, media, paginas, perfil, retos, sync
+    from .rutas import admin, auth, cartas, diario, emociones, gratitud, media, paginas, perfil, retos, sync, tareas
     for bp in (paginas.bp, auth.bp, diario.bp, emociones.bp, gratitud.bp, perfil.bp, media.bp, admin.bp,
-               retos.bp, cartas.bp, sync.bp):
+               retos.bp, cartas.bp, sync.bp, tareas.bp):
         app.register_blueprint(bp)
 
     # Recordatorio diario por correo (hilo en segundo plano)

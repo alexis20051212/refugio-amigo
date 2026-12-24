@@ -188,6 +188,33 @@
         </div>
       </form>
     </section>
+    <!-- Tus datos (derechos ARCO) -->
+    <section class="card-suave bloque" aria-labelledby="tituloDatos">
+      <h2 id="tituloDatos">Tus datos</h2>
+      <p class="texto-suave">Todo lo que escribes es tuyo. Puedes descargar una copia completa o borrar tu cuenta cuando quieras.
+        Lee el <a href="/privacidad">aviso de privacidad</a>.</p>
+      <div class="fila-botones fila-datos">
+        <a class="btn btn-suave" href="/api/perfil/exportar" download>Descargar mis datos</a>
+        <button type="button" class="btn btn-peligro" id="abrirBorrar">Borrar mi cuenta</button>
+      </div>
+      <form id="formBorrar" class="auth-form oculto" novalidate>
+        <p class="aviso-borrar"><strong>Esto no se puede deshacer.</strong> Se borrarán tu diario, tus emociones, tus cosas buenas,
+          tus retos, tus cartas y tu foto. Te recomendamos descargar tus datos antes.</p>
+        <label>Tu contraseña
+          <span class="campo-pass">
+            <input type="password" name="password" autocomplete="current-password" required>
+            <button type="button" class="ver-pass" aria-label="Ver contraseña">Ver</button>
+          </span>
+        </label>
+        <label>Escribe BORRAR para confirmar<input type="text" name="confirmar" autocomplete="off" autocapitalize="characters" required></label>
+        <div class="error" aria-live="polite"></div>
+        <div class="fila-botones">
+          <button type="button" class="btn btn-suave" id="cancelarBorrar">Cancelar</button>
+          <button type="submit" class="btn btn-peligro">Borrar todo para siempre</button>
+        </div>
+      </form>
+    </section>
+    {% include '_pie.html' %}
   </main>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>

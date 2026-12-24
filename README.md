@@ -7,6 +7,11 @@ Página web de apoyo emocional. Sirve para escribir un diario, registrar cómo t
 
 **Tecnologías:** Python (Flask + SQLite), HTML, CSS y JavaScript.
 
+## Publicarlo en internet
+La página está lista para producción en **PythonAnywhere (gratis)**. Sigue la guía paso a paso en
+[DESPLIEGUE.md](DESPLIEGUE.md). Incluye HTTPS, correos por Gmail, recordatorios y respaldos diarios con
+GitHub Actions, aviso de privacidad, términos de uso y opciones para descargar tus datos y borrar tu cuenta.
+
 ## Cómo correrlo
 ```bash
 python -m venv .venv

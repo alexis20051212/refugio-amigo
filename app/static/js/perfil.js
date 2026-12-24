@@ -388,6 +388,28 @@ $("#copiarDireccion")?.addEventListener("click", async () => {
   catch { toast("Selecciona la dirección y cópiala"); }
 });
 
+// ---------- Borrar la cuenta ----------
+(() => {
+  const form = $("#formBorrar");
+  if (!form) return;
+  const error = form.querySelector(".error");
+  $("#abrirBorrar").addEventListener("click", () => { form.classList.remove("oculto"); form.password.focus(); });
+  $("#cancelarBorrar").addEventListener("click", () => { form.reset(); error.textContent = ""; form.classList.add("oculto"); });
+  form.addEventListener("submit", async ev => {
+    ev.preventDefault();
+    error.textContent = "";
+    if (form.confirmar.value.trim().toUpperCase() !== "BORRAR") { error.textContent = "Escribe BORRAR para confirmar"; form.confirmar.focus(); return; }
+    if (!form.password.value) { error.textContent = "Escribe tu contraseña"; form.password.focus(); return; }
+    const boton = form.querySelector('button[type="submit"]');
+    boton.disabled = true;
+    try {
+      await api("/api/perfil", { method: "DELETE", body: JSON.stringify({ password: form.password.value, confirmar: form.confirmar.value }) });
+      try { localStorage.clear(); } catch { /* sin almacenamiento */ }
+      location.href = "/login?cuenta=borrada";
+    } catch (e) { error.textContent = e.message; boton.disabled = false; }
+  });
+})();
+
 // ---------- Arranque ----------
 (async () => {
   try {

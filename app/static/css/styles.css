@@ -922,3 +922,27 @@ button.carta-item:hover { border-color: var(--lavanda-fuerte); }
 /* En tema oscuro, el texto chico sobre tarjetas de color va más claro para leerse bien */
 html[data-tema="oscuro"] .patron small, html[data-tema="oscuro"] .cal-dia.con-datos .num,
 html[data-tema="oscuro"] .medalla.ganada small { color: var(--texto); }
+
+/* ---------- Pie con aviso, páginas legales y casilla de aceptación ---------- */
+.pie { max-width: 860px; margin: 40px auto 0; padding: 24px 20px 36px; text-align: center; color: var(--texto-suave); font-size: .88rem; line-height: 1.7; }
+.pie a { color: var(--lavanda-fuerte); font-weight: 700; }
+.pie-aviso { margin: 0 0 8px; }
+.pie-enlaces { margin: 0; }
+.pagina-auth .pie { position: relative; z-index: 1; }
+.legal { max-width: 820px; margin: 0 auto; padding: 32px 20px; position: relative; z-index: 1; }
+.legal-volver { display: inline-block; margin-bottom: 16px; font-weight: 700; color: var(--lavanda-fuerte); }
+.legal-tarjeta { padding: 36px; line-height: 1.75; }
+.legal-tarjeta h1 { font-family: "Quicksand", sans-serif; font-size: 2rem; margin: 0 0 4px; }
+.legal-tarjeta h2 { font-family: "Quicksand", sans-serif; font-size: 1.2rem; margin: 28px 0 8px; }
+.legal-tarjeta ul { padding-left: 22px; }
+.legal-tarjeta li { margin-bottom: 6px; }
+.legal-tarjeta a { color: var(--lavanda-fuerte); font-weight: 700; }
+.casilla-acepto { display: flex !important; flex-direction: row !important; gap: 10px; align-items: flex-start; font-weight: 400 !important; font-size: .86rem; line-height: 1.55; }
+.casilla-acepto input { width: 20px !important; height: 20px; margin-top: 2px; flex-shrink: 0; accent-color: var(--lavanda-fuerte); }
+.casilla-acepto a { color: var(--lavanda-fuerte); font-weight: 700; }
+@media (max-width: 600px) { .legal-tarjeta { padding: 24px 20px; } }
+.btn-peligro { background: var(--error-fondo); color: var(--error-texto); border: 1px solid var(--error-texto); }
+.btn-peligro:hover { filter: brightness(.97); }
+.fila-datos { justify-content: flex-start; flex-wrap: wrap; margin-top: 12px; }
+.aviso-borrar { background: var(--error-fondo); color: var(--error-texto); padding: 12px 14px; border-radius: 12px; line-height: 1.55; }
+.aviso-ok { background: var(--superficie); border: 1px solid var(--borde); padding: 12px 14px; border-radius: 12px; line-height: 1.55; margin: 0 0 16px; }

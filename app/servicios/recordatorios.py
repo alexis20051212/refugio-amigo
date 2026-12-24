@@ -96,6 +96,9 @@ def iniciar(app):
     global _iniciado
     if _iniciado or not app.config.get("RECORDATORIOS_ACTIVOS") or app.config.get("TESTING"):
         return
+    if app.config.get("MODO_TAREAS") == "externo":
+        log.info("Recordatorios en modo externo: los dispara /tareas/ejecutar (GitHub Actions)")
+        return
     if app.debug and os.environ.get("WERKZEUG_RUN_MAIN") != "true":
         return
     _iniciado = True

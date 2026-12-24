@@ -1,0 +1,64 @@
+{% extends '_legal_base.html' %}
+{% block titulo %}Aviso de privacidad{% endblock %}
+{% block contenido %}
+<h1>Aviso de privacidad</h1>
+<p class="texto-suave">Última actualización: {{ actualizado }}</p>
+
+<p>Este aviso explica qué datos guarda Refugio Amigo, para qué y qué puedes hacer con ellos, conforme a la
+Ley Federal de Protección de Datos Personales en Posesión de los Particulares (publicada el 20 de marzo de 2025).</p>
+
+<h2>¿Quién es responsable de tus datos?</h2>
+<p>Alexis Jiménez Salas, estudiante y creador de Refugio Amigo, un proyecto escolar sin fines de lucro.
+{% if contacto %}Puedes escribir a <a href="mailto:{{ contacto }}">{{ contacto }}</a> para cualquier duda sobre tus datos.{% endif %}</p>
+
+<h2>¿Qué datos guardamos?</h2>
+<ul>
+  <li><strong>Para tu cuenta:</strong> tu nombre, tu correo y tu contraseña (guardada cifrada: nadie puede leerla, ni nosotros). Si quieres, una foto de perfil y una frase sobre ti.</li>
+  <li><strong>Lo que tú escribes y registras:</strong> las emociones que eliges cada día, las notas de tu diario y sus etiquetas, tus cosas buenas del día, tus retos de autocuidado y tus cartas al futuro.</li>
+  <li><strong>Preferencias:</strong> si quieres recordatorio por correo y a qué hora.</li>
+  <li><strong>Seguridad:</strong> intentos fallidos de inicio de sesión y la dirección IP de forma temporal, solo para frenar ataques.</li>
+</ul>
+<p><strong>Datos sensibles:</strong> tus emociones y lo que escribes en el diario pueden revelar tu estado emocional, que la ley
+considera un dato sensible. Por eso te pedimos tu consentimiento expreso al crear tu cuenta, marcando la casilla de aceptación.</p>
+
+<h2>¿Para qué los usamos?</h2>
+<ul>
+  <li>Para que funcione tu cuenta: guardar tu diario y tus emociones, mostrarte tu historial, tu resumen semanal y tus medallas.</li>
+  <li>Para mandarte los correos que tú pidas: confirmar tu correo, recuperar tu contraseña, recordatorios y avisos de tus cartas.</li>
+  <li>Para proteger tu cuenta y la página.</li>
+</ul>
+<p>No vendemos, rentamos ni compartimos tus datos con nadie para publicidad. No usamos tus datos para tomar decisiones
+automáticas sobre ti. Nadie lee tu diario: el panel de administración solo muestra números generales, nunca lo que escribes.</p>
+
+<h2>¿Quién más interviene?</h2>
+<ul>
+  <li><strong>PythonAnywhere</strong> aloja la página y la base de datos (es el servidor donde se guardan).</li>
+  <li><strong>Gmail</strong> se usa para enviar los correos de la página.</li>
+  <li>Cuando buscas videos o sonidos, solo enviamos el <strong>tema de búsqueda</strong> a YouTube, Freesound o Pixabay, nunca tus datos.</li>
+  <li>Para saber si una contraseña ya apareció en filtraciones usamos <strong>Have I Been Pwned</strong>, al que solo se le envían los primeros 5 caracteres de un código de la contraseña, nunca la contraseña.</li>
+</ul>
+
+<h2>Tus derechos (ARCO)</h2>
+<p>Puedes <strong>acceder</strong> a tus datos, <strong>rectificarlos</strong>, <strong>cancelarlos</strong> u
+<strong>oponerte</strong> a su uso, y retirar tu consentimiento cuando quieras:</p>
+<ul>
+  <li>En tu <strong>perfil</strong> puedes corregir tu nombre y tu foto, <strong>descargar todos tus datos</strong> y <strong>borrar tu cuenta</strong> con todo lo que contiene.</li>
+  <li>Las notas, emociones y cartas puedes borrarlas tú mismo cuando quieras.</li>
+  {% if contacto %}<li>Para cualquier otra solicitud escribe a <a href="mailto:{{ contacto }}">{{ contacto }}</a>; te responderemos en un máximo de 20 días hábiles.</li>{% endif %}
+</ul>
+<p>Si consideras que no se respetaron tus derechos, puedes acudir a la Secretaría Anticorrupción y Buen Gobierno,
+autoridad en materia de protección de datos personales.</p>
+
+<h2>¿Cuánto tiempo guardamos tus datos?</h2>
+<p>Mientras tengas tu cuenta. Al borrarla se eliminan de inmediato de la base de datos; las copias de respaldo se reemplazan
+solas en un máximo de 7 días.</p>
+
+<h2>Menores de edad</h2>
+<p>Refugio Amigo es para personas de 13 años o más. Si eres menor de edad, necesitas el permiso de tu mamá, papá o tutor para crear una cuenta.</p>
+
+<h2>Cookies</h2>
+<p>Solo usamos una cookie necesaria para mantener tu sesión iniciada y proteger los formularios. No usamos cookies de publicidad ni de rastreo.</p>
+
+<h2>Cambios a este aviso</h2>
+<p>Si este aviso cambia, lo publicaremos en esta misma página con su nueva fecha.</p>
+{% endblock %}

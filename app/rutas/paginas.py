@@ -107,6 +107,20 @@ def service_worker():
     return r
 
 
+ACTUALIZADO_LEGAL = "24 de diciembre de 2026"
+
+
+@bp.route("/privacidad")
+def privacidad():
+    return render_template("privacidad.html", actualizado=ACTUALIZADO_LEGAL,
+                           contacto=current_app.config.get("CORREO_CONTACTO"))
+
+
+@bp.route("/terminos")
+def terminos():
+    return render_template("terminos.html", actualizado=ACTUALIZADO_LEGAL)
+
+
 @bp.route("/offline")
 def offline():
     return render_template("offline.html")

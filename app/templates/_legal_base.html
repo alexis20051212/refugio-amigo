@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block titulo %}{% endblock %} · Refugio Amigo</title>
+  {% include '_head.html' %}
+</head>
+<body class="pagina-legal">
+  <a class="saltar" href="#contenido">Saltar al contenido</a>
+  <div class="tema-flotante">{% include '_boton_tema.html' %}</div>
+  <main id="contenido" class="legal" tabindex="-1">
+    <a class="legal-volver" href="/">← Volver a Refugio Amigo</a>
+    <article class="card-suave legal-tarjeta">
+      {% block contenido %}{% endblock %}
+    </article>
+    {% include '_pie.html' %}
+  </main>
+</body>
+</html>

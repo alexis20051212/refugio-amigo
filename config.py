@@ -36,11 +36,22 @@ class Config:
     VERIFICAR_CORREO = os.getenv("VERIFICAR_CORREO", "1") == "1"   # pedir confirmar el correo al registrarse
     HORAS_TOKEN_VERIFICACION = 24
 
+    # Correo de contacto que aparece en el aviso de privacidad
+    CORREO_CONTACTO = os.getenv("CORREO_CONTACTO", "")
+
     # Correos con acceso al panel de administrador (separados por coma)
     ADMIN_CORREOS = [c.strip().lower() for c in os.getenv("ADMIN_CORREOS", "").split(",") if c.strip()]
 
-    # Recordatorio diario por correo (revisa cada minuto mientras el servidor está encendido)
+    # Recordatorio diario por correo
     RECORDATORIOS_ACTIVOS = os.getenv("RECORDATORIOS_ACTIVOS", "1") == "1"
+    # "hilo": un hilo del servidor revisa cada minuto (tu computadora).
+    # "externo": un servicio externo (GitHub Actions) llama a /tareas/ejecutar cada 15 min (PythonAnywhere gratis).
+    MODO_TAREAS = os.getenv("MODO_TAREAS", "hilo")
+    TAREAS_TOKEN = os.getenv("TAREAS_TOKEN", "")            # clave secreta para /tareas/ejecutar
+    RESPALDOS_A_GUARDAR = int(os.getenv("RESPALDOS_A_GUARDAR", "7"))
+
+    # Zona horaria para "hoy", rachas y recordatorios (los servidores en internet suelen estar en UTC)
+    ZONA_HORARIA = os.getenv("ZONA_HORARIA", "America/Mexico_City")
 
     # Correo (si SMTP_HOST está vacío, el enlace de recuperación se muestra en la terminal)
     SMTP_HOST = os.getenv("SMTP_HOST", "")
@@ -64,6 +75,8 @@ class DesarrolloConfig(Config):
 class ProduccionConfig(Config):
     DEBUG = False
     SESSION_COOKIE_SECURE = True
+    PREFERRED_URL_SCHEME = "https"
+    DETRAS_DE_PROXY = True            # PythonAnywhere atiende el https y nos pasa la petición
 
 
 class PruebasConfig(Config):
@@ -73,6 +86,7 @@ class PruebasConfig(Config):
     VERIFICAR_CORREO = False          # las pruebas que la necesitan la activan
     RECORDATORIOS_ACTIVOS = False
     SMTP_HOST = ""
+    TAREAS_TOKEN = "token-de-pruebas-para-tareas"
 
 
 CONFIGURACIONES = {

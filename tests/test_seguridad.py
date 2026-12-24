@@ -35,7 +35,7 @@ def post(cliente, url, datos, token=None):
 
 
 def registrar(cliente, correo="ana@correo.com", password=SEGURA, nombre="Ana"):
-    return post(cliente, "/api/auth/registro", {"nombre": nombre, "correo": correo, "password": password})
+    return post(cliente, "/api/auth/registro", {"nombre": nombre, "correo": correo, "password": password, "acepta": True})
 
 
 def token_de_sesion(cliente):

@@ -91,9 +91,11 @@ def verificar_correo(token):
 
 
 # ---------------- Registro ----------------
-def registrar(nombre, correo, password):
+def registrar(nombre, correo, password, acepta=False):
     nombre = (nombre or "").strip()[:60]
     correo = normalizar_correo(correo)
+    if acepta is not True:
+        raise ErrorServicio("Para crear tu cuenta, acepta el aviso de privacidad y los términos de uso")
     if not nombre:
         raise ErrorServicio("Escribe tu nombre")
     if not CORREO_RE.match(correo):

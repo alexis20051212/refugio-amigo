@@ -16,7 +16,7 @@ def _json():
 @limitar(5, 3600)                     # 5 cuentas por hora por IP
 def registro():
     d = _json()
-    u = auth_service.registrar(d.get("nombre"), d.get("correo"), d.get("password"))
+    u = auth_service.registrar(d.get("nombre"), d.get("correo"), d.get("password"), d.get("acepta"))
     iniciar_sesion(u)
     return jsonify({"ok": True}), 201
 
